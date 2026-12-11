@@ -20,7 +20,7 @@ async function seed(
   ).json();
   const buffer = execFileSync('../.venv/bin/python', [
     '-c',
-    `import sys;sys.path.insert(0,'../backend/tests');from test_documents import pdf_bytes;sys.stdout.buffer.write(pdf_bytes())`,
+    `import sys;sys.path[:0]=['../backend','../backend/tests'];from test_documents import pdf_bytes;sys.stdout.buffer.write(pdf_bytes())`,
   ]);
   const result = await request.post('/api/v1/documents', {
     headers,

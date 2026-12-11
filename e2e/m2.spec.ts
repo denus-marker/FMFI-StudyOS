@@ -5,7 +5,7 @@ const headers = { 'X-StudyOS-Client': 'local' };
 const pdf = () =>
   execFileSync('../.venv/bin/python', [
     '-c',
-    `import sys;sys.path.insert(0,'../backend/tests');from test_documents import pdf_bytes;sys.stdout.buffer.write(pdf_bytes())`,
+    `import sys;sys.path[:0]=['../backend','../backend/tests'];from test_documents import pdf_bytes;sys.stdout.buffer.write(pdf_bytes())`,
   ]);
 
 test('M2: main menu to PDF Library, real picker upload, subject filter, read and delete', async ({

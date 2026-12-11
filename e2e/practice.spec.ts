@@ -9,7 +9,7 @@ test('PDF → scored exam → review → verified backup', async ({ page, reques
   ).json();
   const buffer = execFileSync('../.venv/bin/python', [
     '-c',
-    "import sys;sys.path.insert(0,'../backend/tests');from test_documents import pdf_bytes;sys.stdout.buffer.write(pdf_bytes(2))",
+    "import sys;sys.path[:0]=['../backend','../backend/tests'];from test_documents import pdf_bytes;sys.stdout.buffer.write(pdf_bytes(2))",
   ]);
   const { document: doc } = await (
     await request.post('/api/v1/documents', {
@@ -27,7 +27,7 @@ test('PDF → scored exam → review → verified backup', async ({ page, reques
   await page.goto('/quizzes?document=' + doc.id);
   await press('Создать из PDF');
   await press('Начать');
-  await expect(page.getByRole("radio")).toHaveCount(15);
+  await expect(page.getByRole('radio')).toHaveCount(15);
   for (const option of await page.getByRole('radio', { name: 'b', exact: true }).all())
     await option.check();
   await press('Проверить ответы');
@@ -42,7 +42,7 @@ test('PDF → scored exam → review → verified backup', async ({ page, reques
     .filter({ hasText: 'Развёрнутый ответ' })
     .getByRole('button', { name: 'Начать' })
     .click();
-  await expect(page.getByRole("textbox")).toHaveCount(5);
+  await expect(page.getByRole('textbox')).toHaveCount(5);
   for (const field of await page.getByRole('textbox').all()) await field.fill('STP');
   await press('Проверить ответы');
   await expect(page.getByText('Результат · 60%')).toBeVisible();
