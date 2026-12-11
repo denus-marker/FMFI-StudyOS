@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api/client';
@@ -26,7 +27,7 @@ function History({ id }: { id: string }) {
     <div>
       {history.error ||
         (!history.data?.length
-          ? 'Пока нет повторений'
+          ? tr('Пока нет повторений')
           : history.data.map((r) => (
               <p key={r.created_at}>
                 {date(r.created_at)} · {r.rating}
@@ -70,10 +71,10 @@ function Editor({
         });
       }}
     >
-      <h2>{card.id ? 'Изменить карточку' : 'Новая карточка'}</h2>
+      <h2>{card.id ? tr('Изменить карточку') : tr('Новая карточка')}</h2>
       <div className="practice-grid">
         <label>
-          Предмет
+          {tr('Предмет')}
           <select
             required
             value={subject}
@@ -90,9 +91,9 @@ function Editor({
           </select>
         </label>
         <label>
-          Источник
+          {tr('Источник')}
           <select value={doc} onChange={(e) => setDoc(e.target.value)}>
-            <option value="">Без источника</option>
+            <option value="">{tr('Без источника')}</option>
             {docs.data?.map((d) => (
               <option value={d.id} key={d.id}>
                 {d.filename_original}
@@ -102,7 +103,7 @@ function Editor({
         </label>
         {doc && (
           <label>
-            Страница
+            {tr('Страница')}
             <input
               name="page"
               type="number"
@@ -115,23 +116,23 @@ function Editor({
         )}
       </div>
       <label>
-        Вопрос
+        {tr('Вопрос')}
         <textarea name="front" rows={2} defaultValue={card.front} maxLength={2000} required />
       </label>
       <label>
-        Ответ
+        {tr('Ответ')}
         <textarea name="back" rows={3} defaultValue={card.back} maxLength={2000} required />
       </label>
       <label>
-        Метки через запятую
+        {tr('Метки через запятую')}
         <input name="tags" defaultValue={card.tags?.join(', ')} />
       </label>
       <div className="practice-row">
         <button className="btn primary" disabled={busy}>
-          Сохранить карточку
+          {tr('Сохранить карточку')}
         </button>
         <button type="button" className="btn" onClick={cancel}>
-          Отмена
+          {tr('Отмена')}
         </button>
       </div>
     </form>
@@ -169,7 +170,7 @@ export function Cards() {
     setMessage('');
     try {
       const r = await api<Review>('/flashcards' + path, { method, body: JSON.stringify(body) });
-      if (r?.due_at) setMessage('Следующее повторение · ' + date(r.due_at));
+      if (r?.due_at) setMessage(tr('Следующее повторение · ') + date(r.due_at));
       setEdit(null);
       reload();
     } catch (e) {
@@ -180,9 +181,9 @@ export function Cards() {
   }
   return (
     <div className="practice">
-      <div className="eyebrow">ИНТЕРВАЛЬНОЕ ПОВТОРЕНИЕ</div>
+      <div className="eyebrow">{tr('ИНТЕРВАЛЬНОЕ ПОВТОРЕНИЕ')}</div>
       <div className="section-heading">
-        <h1>Карточки</h1>
+        <h1>{tr('Карточки')}</h1>
         <button
           className="btn primary"
           disabled={!subjects.data?.length}
@@ -191,7 +192,7 @@ export function Cards() {
             window.scrollTo(0, 0);
           }}
         >
-          Новая карточка
+          {tr('Новая карточка')}
         </button>
       </div>
       {(error || deck.error || queue.error || subjects.error) && (
@@ -199,7 +200,8 @@ export function Cards() {
       )}
       {subjects.data?.length === 0 && (
         <p className="panel">
-          <Link to="/courses">Создайте предмет</Link>, чтобы добавить карточки.
+          <Link to="/courses">{tr('Создайте предмет')}</Link>
+          {tr(', чтобы добавить карточки.')}
         </p>
       )}
       {edit && subjects.data && (
@@ -214,18 +216,20 @@ export function Cards() {
       )}
       <div className="toolbar">
         <select
-          aria-label="Фильтр по предмету"
+          aria-label={tr('Фильтр по предмету')}
           value={subject}
           onChange={(e) => filter(e.target.value)}
         >
-          <option value="">Все предметы</option>
+          <option value="">{tr('Все предметы')}</option>
           {subjects.data?.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
             </option>
           ))}
         </select>
-        <span>К повторению · {queue.data?.length || 0}</span>
+        <span>
+          {tr('К повторению ·')} {queue.data?.length || 0}
+        </span>
       </div>
       {message && (
         <p role="status" className="notice">
@@ -258,23 +262,25 @@ export function Cards() {
             </>
           ) : (
             <button className="btn primary" onClick={() => show(c.id)}>
-              Показать ответ
+              {tr('Показать ответ')}
             </button>
           )}
         </section>
       ) : (
-        <p className="panel">Сейчас нет карточек к повторению.</p>
+        <p className="panel">{tr('Сейчас нет карточек к повторению.')}</p>
       )}
       <Generator
         cards
         done={() => {
           filter('');
           reload();
-          setMessage('Карточки добавлены.');
+          setMessage(tr('Карточки добавлены.'));
         }}
       />
       <section className="panel">
-        <h2>Все карточки · {deck.data?.length || 0}</h2>
+        <h2>
+          {tr('Все карточки ·')} {deck.data?.length || 0}
+        </h2>
         {deck.data?.map((item) => (
           <div className="study-item" key={item.id}>
             <div>
@@ -289,7 +295,7 @@ export function Cards() {
                 className="btn"
                 onClick={() => setHistory(history === item.id ? '' : item.id)}
               >
-                История
+                {tr('История')}
               </button>
               <button
                 className="btn"
@@ -298,16 +304,16 @@ export function Cards() {
                   window.scrollTo(0, 0);
                 }}
               >
-                Изменить
+                {tr('Изменить')}
               </button>
               <button
                 className="btn danger"
                 onClick={() =>
-                  confirm('Удалить карточку вместе с историей?') &&
+                  confirm(tr('Удалить карточку вместе с историей?')) &&
                   change('/' + item.id + '?confirm=true', 'DELETE')
                 }
               >
-                Удалить
+                {tr('Удалить')}
               </button>
             </div>
             {history === item.id && <History id={item.id} />}

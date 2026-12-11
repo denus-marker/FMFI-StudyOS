@@ -21,7 +21,7 @@ Open [localhost](http://127.0.0.1:8765) if the browser does not open automatical
 2. Select a page range to generate questions or flashcards. Open a citation to check the original page.
 3. Review missed questions and due cards. Track progress and deadlines on the dashboard.
 
-The reader, planner, manual cards and saved multiple-choice exams work offline. The interface defaults to Russian. Study material can be generated in Slovak, Ukrainian, English or Russian.
+The reader, planner, manual cards and saved multiple-choice exams work offline. Choose English, Slovak, Ukrainian or Russian during setup or in Settings. You can set the study language separately. Some server messages remain in Russian.
 
 ## Optional AI
 

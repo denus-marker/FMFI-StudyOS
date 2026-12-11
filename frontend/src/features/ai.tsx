@@ -1,3 +1,4 @@
+import { t as tr, locale } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Link, useNavigate } from 'react-router-dom';
@@ -63,16 +64,16 @@ export function Answer({ content, citations }: { content: string; citations: Cit
         {content}
       </ReactMarkdown>
       {citations.length > 0 && (
-        <ul className="source-list" aria-label="Источники">
+        <ul className="source-list" aria-label={tr('Источники')}>
           {citations.map((source) => (
             <li key={source.chunk_id}>
               {source.source_deleted ? (
                 <span>
-                  {source.filename} · стр. {source.page} — источник удалён
+                  {source.filename} {tr('· стр.')} {source.page} {tr('— источник удалён')}
                 </span>
               ) : (
                 <Link to={`/documents/${source.document_id}?page=${source.page}`}>
-                  {source.filename} · стр. {source.page}
+                  {source.filename} {tr('· стр.')} {source.page}
                 </Link>
               )}
               {source.quote && <blockquote>{source.quote}</blockquote>}
@@ -94,28 +95,28 @@ export function PreferenceFields({
   return (
     <div className="toolbar ai-preferences">
       <label>
-        Язык объяснения
+        {tr('Язык объяснения')}
         <select
           value={value.language}
-          aria-label="Язык объяснения"
+          aria-label={tr('Язык объяснения')}
           onChange={(e) => onChange({ ...value, language: e.target.value })}
         >
           <option value="sk">Slovenčina</option>
-          <option value="uk">Українська</option>
-          <option value="ru">Русский</option>
+          <option value="uk">{tr('Українська')}</option>
+          <option value="ru">{tr('Русский')}</option>
           <option value="en">English</option>
         </select>
       </label>
       <label>
-        Уровень объяснения
+        {tr('Уровень объяснения')}
         <select
-          aria-label="Уровень объяснения"
+          aria-label={tr('Уровень объяснения')}
           value={value.level}
           onChange={(e) => onChange({ ...value, level: e.target.value })}
         >
-          <option value="simple">Простой</option>
-          <option value="exam">Обычный · к экзамену</option>
-          <option value="detailed">Подробный</option>
+          <option value="simple">{tr('Простой')}</option>
+          <option value="exam">{tr('Обычный · к экзамену')}</option>
+          <option value="detailed">{tr('Подробный')}</option>
         </select>
       </label>
     </div>
@@ -127,26 +128,26 @@ export function AIAvailability() {
   return (
     <div className="ai-availability">
       {health.loading ? (
-        <span role="status">Проверяем Ollama…</span>
+        <span role="status">{tr('Проверяем Ollama…')}</span>
       ) : health.error ? (
         <ErrorMessage message={health.error} retry={health.reload} />
       ) : (
         <>
           <p className="muted">
             {health.data?.available
-              ? `Ollama доступна · ${health.data.chat_model}`
-              : 'Ollama недоступна. PDF и поиск по словам работают.'}
+              ? tr('Ollama доступна · {}', health.data.chat_model)
+              : tr('Ollama недоступна. PDF и поиск по словам работают.')}
             {health.data?.available &&
               (!health.data.chat_ready || !health.data.embed_ready) &&
-              ' Нужные локальные модели не установлены.'}
+              tr(' Нужные локальные модели не установлены.')}
           </p>
           {(!health.data?.chat_ready || !health.data?.embed_ready) && (
-            <Link to="/settings">Настроить Ollama и модели</Link>
+            <Link to="/settings">{tr('Настроить Ollama и модели')}</Link>
           )}
         </>
       )}
       <button className="btn subtle" onClick={health.reload}>
-        Проверить Ollama
+        {tr('Проверить Ollama')}
       </button>
     </div>
   );
@@ -239,7 +240,7 @@ export function JobStatus({
     }
   }
   return (
-    <div className="ai-job" aria-label="Состояние AI-задания">
+    <div className="ai-job" aria-label={tr('Состояние AI-задания')}>
       {error && <ErrorMessage message={error} />}
       {!job ? (
         <Loading />
@@ -247,30 +248,30 @@ export function JobStatus({
         <>
           {job.status === 'running' && !!job.result_json?.received_characters && (
             <p className="muted">
-              Получено {job.result_json.received_characters} символов. Ответ появится после проверки
-              источников.
+              {tr('Получено')} {job.result_json.received_characters}{' '}
+              {tr('символов. Ответ появится после проверки источников.')}
             </p>
           )}
           <p role="status">
             {{
-              queued: 'В очереди',
-              running: 'AI готовит ответ',
-              complete: 'Готово',
-              cancelled: 'Отменено',
-              failed: 'Ошибка AI',
-              interrupted: 'Прервано перезапуском',
+              queued: tr('В очереди'),
+              running: tr('AI готовит ответ'),
+              complete: tr('Готово'),
+              cancelled: tr('Отменено'),
+              failed: tr('Ошибка AI'),
+              interrupted: tr('Прервано перезапуском'),
             }[job.status] || job.status}{' '}
             · {job.progress}%
           </p>
           {job.error_message && <ErrorMessage message={job.error_message} />}
           {!terminal.has(job.status) && (
             <button className="btn" disabled={busy} onClick={() => void action('cancel')}>
-              Отменить генерацию
+              {tr('Отменить генерацию')}
             </button>
           )}
           {['failed', 'cancelled', 'interrupted'].includes(job.status) && (
             <button className="btn" disabled={busy} onClick={() => void action('retry')}>
-              Повторить запрос
+              {tr('Повторить запрос')}
             </button>
           )}
         </>
@@ -306,7 +307,7 @@ export function ExplanationResult({ value }: { value: Explanation }) {
           scope_type: 'document',
           scope_id: value.document_id,
           explanation_id: value.id,
-          title: `Объяснение ${value.page_from}–${value.page_to}`,
+          title: tr('Объяснение {}–{}', value.page_from, value.page_to),
         }),
       });
       navigate(`/tutor?thread=${thread.id}&explanation=${value.id}`);
@@ -318,11 +319,11 @@ export function ExplanationResult({ value }: { value: Explanation }) {
   return (
     <article className="explanation-result">
       <h3>
-        {value.document_name} · стр. {value.page_from}–{value.page_to}
+        {value.document_name} {tr('· стр.')} {value.page_from}–{value.page_to}
       </h3>
       <p className="muted">
         {value.language} · {value.level} · {value.model} ·{' '}
-        {new Date(value.created_at).toLocaleString('ru-RU', { timeZone: 'Europe/Bratislava' })}
+        {new Date(value.created_at).toLocaleString(locale, { timeZone: 'Europe/Bratislava' })}
       </p>
       <Answer content={value.content} citations={value.source_refs_json} />
       {error && <ErrorMessage message={error} />}
@@ -332,14 +333,14 @@ export function ExplanationResult({ value }: { value: Explanation }) {
           disabled={busy || saved || !value.document_id}
           onClick={() => void saveNote()}
         >
-          {saved ? 'Заметка сохранена' : 'Сохранить заметку'}
+          {saved ? tr('Заметка сохранена') : tr('Сохранить заметку')}
         </button>
         <button
           className="btn"
           disabled={busy || !value.document_id}
           onClick={() => void followUp()}
         >
-          Спросить подробнее
+          {tr('Спросить подробнее')}
         </button>
       </div>
     </article>
@@ -418,13 +419,13 @@ export function ExplainPanel({
     }
   }
   return (
-    <section className="panel" aria-label="Объяснение PDF">
+    <section className="panel" aria-label={tr('Объяснение PDF')}>
       <h2>Explain Slide</h2>
       <AIAvailability />
       <PreferenceFields value={prefs} onChange={setPrefs} />
       <div className="toolbar">
         <label>
-          С страницы
+          {tr('С страницы')}
           <input
             type="number"
             min={1}
@@ -434,7 +435,7 @@ export function ExplainPanel({
           />
         </label>
         <label>
-          По страницу
+          {tr('По страницу')}
           <input
             type="number"
             min={from}
@@ -448,14 +449,15 @@ export function ExplainPanel({
           disabled={busy || generating || !valid}
           onClick={() => void explain()}
         >
-          Explain · Объяснить
+          {tr('Explain · Объяснить')}
         </button>
       </div>
       <p className="muted">
-        До 10 страниц. AI получает текст выбранных страниц; схемы, таблицы и формулы могут
-        передаваться неполно. Аналогии и примеры — иллюстрации, не цитаты. Проверяйте оригинал.
+        {tr(
+          'До 10 страниц. AI получает текст выбранных страниц; схемы, таблицы и формулы могут передаваться неполно. Аналогии и примеры — иллюстрации, не цитаты. Проверяйте оригинал.',
+        )}
       </p>
-      {!valid && <p role="alert">Выберите от 1 до 10 страниц в пределах PDF.</p>}
+      {!valid && <p role="alert">{tr('Выберите от 1 до 10 страниц в пределах PDF.')}</p>}
       {error && <ErrorMessage message={error} />}
       {jobId && (
         <JobStatus
@@ -476,7 +478,7 @@ export function ExplainPanel({
           {warning}
         </p>
       ))}
-      <h3>История объяснений</h3>
+      <h3>{tr('История объяснений')}</h3>
       {history.loading ? (
         <Loading />
       ) : history.error ? (
@@ -484,7 +486,7 @@ export function ExplainPanel({
       ) : history.data?.length ? (
         history.data.map((item) => <ExplanationResult key={item.id} value={item} />)
       ) : (
-        <p className="muted">Выбери страницу и нажми Explain.</p>
+        <p className="muted">{tr('Выбери страницу и нажми Explain.')}</p>
       )}
     </section>
   );

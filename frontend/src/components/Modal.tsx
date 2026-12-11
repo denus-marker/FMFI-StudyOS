@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
@@ -39,7 +40,7 @@ export function Modal({
         <button
           type="button"
           className="icon-btn"
-          aria-label="Закрыть"
+          aria-label={tr('Закрыть')}
           disabled={busy}
           onClick={onClose}
         >

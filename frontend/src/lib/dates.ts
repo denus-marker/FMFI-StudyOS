@@ -1,3 +1,4 @@
+import { t as tr, locale } from '../i18n';
 import { Temporal } from '@js-temporal/polyfill';
 
 export const TIMEZONE = 'Europe/Bratislava';
@@ -10,7 +11,7 @@ export function localToUtc(
   const local = Temporal.PlainDateTime.from(value);
   const zoned = local.toZonedDateTime(TIMEZONE, { disambiguation });
   if (!zoned.toPlainDateTime().equals(local))
-    throw new RangeError('Этого времени нет при переходе на летнее время. Выберите другое.');
+    throw new RangeError(tr('Этого времени нет при переходе на летнее время. Выберите другое.'));
   return zoned.toInstant().toString();
 }
 export function localTimeKind(value: string): 'valid' | 'ambiguous' | 'nonexistent' {
@@ -36,7 +37,7 @@ export function utcToLocal(value: string | null): string {
     : '';
 }
 export function formatDate(value: string, options?: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat('ru-RU', {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: TIMEZONE,
     day: 'numeric',
     month: 'short',
@@ -52,13 +53,13 @@ export function daysUntil(value: string, now = new Date()): number {
   return today.until(due, { largestUnit: 'day' }).days;
 }
 export function deadlineLabel(value: string | null, done = false, now = new Date()): string {
-  if (!value) return 'Без срока';
-  if (!done && new Date(value) < now) return 'Просрочено';
+  if (!value) return tr('Без срока');
+  if (!done && new Date(value) < now) return tr('Просрочено');
   const days = daysUntil(value, now);
-  if (days === 0) return 'Сегодня';
-  if (days === 1) return 'Завтра';
-  if (days < 0) return `${Math.abs(days)} дн. назад`;
-  return `Через ${days} дн.`;
+  if (days === 0) return tr('Сегодня');
+  if (days === 1) return tr('Завтра');
+  if (days < 0) return tr('{} дн. назад', Math.abs(days));
+  return tr('Через {} дн.', days);
 }
 
 // During the autumn clock change preserve the exact occurrence when editing a task.

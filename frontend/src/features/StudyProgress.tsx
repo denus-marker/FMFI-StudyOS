@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api/client';
 import { useLoad } from '../lib/useLoad';
@@ -19,9 +20,9 @@ export function StudyProgress({ tick }: { tick: unknown }) {
   return (
     <section className="panel practice">
       <div className="section-heading">
-        <h2>Прогресс</h2>
+        <h2>{tr('Прогресс')}</h2>
         <Link to="/flashcards" className={'btn ' + (s.due ? 'primary' : '')}>
-          К повторению · {s.due}
+          {tr('К повторению ·')} {s.due}
         </Link>
       </div>
       <div className="practice-grid">
@@ -29,18 +30,22 @@ export function StudyProgress({ tick }: { tick: unknown }) {
           PDF · {s.documents}
           <br />
           <small>
-            Изучено страниц · {s.studied} / {s.pages}
+            {tr('Изучено страниц ·')} {s.studied} / {s.pages}
           </small>
         </Link>
-        <Link to="/flashcards">Повторений · {s.reviews}</Link>
+        <Link to="/flashcards">
+          {tr('Повторений ·')} {s.reviews}
+        </Link>
         <Link to="/quizzes">
-          Последний тест · {s.scores.length ? s.scores[0].score + '%' : '—'}
+          {tr('Последний тест ·')} {s.scores.length ? s.scores[0].score + '%' : '—'}
         </Link>
       </div>
-      {!!s.pages && <progress aria-label="Изученные страницы" max={s.pages} value={s.studied} />}
+      {!!s.pages && (
+        <progress aria-label={tr('Изученные страницы')} max={s.pages} value={s.studied} />
+      )}
       {!!s.scores.length && (
         <details>
-          <summary>Последние результаты</summary>
+          <summary>{tr('Последние результаты')}</summary>
           {s.scores.map((r) => (
             <div className="study-item" key={r.id}>
               <Link to={'/quizzes?attempt=' + r.id}>
@@ -53,7 +58,7 @@ export function StudyProgress({ tick }: { tick: unknown }) {
       )}
       {!!s.weak.length && (
         <details>
-          <summary>Темы для повторения</summary>
+          <summary>{tr('Темы для повторения')}</summary>
           {s.weak.map((w, i) => (
             <div className="study-item" key={i}>
               <Link to={w.attempt_id ? '/quizzes?attempt=' + w.attempt_id : '/flashcards'}>

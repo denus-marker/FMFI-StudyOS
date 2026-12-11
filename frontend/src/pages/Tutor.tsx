@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api/client';
@@ -139,9 +140,9 @@ export function Tutor() {
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">УЧИМСЯ С ПОНИМАНИЕМ</div>
+          <div className="eyebrow">{tr('УЧИМСЯ С ПОНИМАНИЕМ')}</div>
           <h1>AI Tutor</h1>
-          <p className="page-subtitle">Вопросы по лекциям с проверяемыми источниками.</p>
+          <p className="page-subtitle">{tr('Вопросы по лекциям с проверяемыми источниками.')}</p>
         </div>
         <button
           className="btn"
@@ -150,16 +151,16 @@ export function Tutor() {
             setQuestion('');
           }}
         >
-          Новый диалог
+          {tr('Новый диалог')}
         </button>
       </div>
       <AIAvailability />
       <section className="panel">
         <div className="toolbar tutor-scope">
           <label>
-            Предмет Tutor
+            {tr('Предмет Tutor')}
             <select
-              aria-label="Предмет Tutor"
+              aria-label={tr('Предмет Tutor')}
               disabled={!!threadId}
               value={
                 thread
@@ -175,19 +176,19 @@ export function Tutor() {
                 setSearched(false);
               }}
             >
-              <option value="">Все предметы</option>
+              <option value="">{tr('Все предметы')}</option>
               {sources.data?.subjects.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.name}
-                  {item.archived_at ? ' (архив)' : ''}
+                  {item.archived_at ? tr(' (архив)') : ''}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            Лекция Tutor
+            {tr('Лекция Tutor')}
             <select
-              aria-label="Лекция Tutor"
+              aria-label={tr('Лекция Tutor')}
               disabled={!!threadId}
               value={
                 thread
@@ -202,7 +203,7 @@ export function Tutor() {
                 setSearched(false);
               }}
             >
-              <option value="">Все лекции выбранной области</option>
+              <option value="">{tr('Все лекции выбранной области')}</option>
               {sources.data?.documents
                 .filter((doc) => !subjectId || doc.subject_id === subjectId)
                 .map((doc) => (
@@ -215,8 +216,9 @@ export function Tutor() {
         </div>
         {threadId && (
           <p className="muted">
-            Область диалога сохранена. Для смены предмета или лекции нажми «Новый диалог»; прежняя
-            история останется.
+            {tr(
+              'Область диалога сохранена. Для смены предмета или лекции нажми «Новый диалог»; прежняя история останется.',
+            )}
           </p>
         )}
         {sources.loading && <Loading />}
@@ -224,13 +226,13 @@ export function Tutor() {
         {selectedDoc && <IndexControl key={selectedDoc.id} documentId={selectedDoc.id} />}
         <PreferenceFields value={prefs} onChange={setPrefs} />
         <label className="chat-history">
-          История диалогов
+          {tr('История диалогов')}
           <select
-            aria-label="История диалогов"
+            aria-label={tr('История диалогов')}
             value={threadId}
             onChange={(e) => setParams(e.target.value ? { thread: e.target.value } : {})}
           >
-            <option value="">Новый диалог</option>
+            <option value="">{tr('Новый диалог')}</option>
             {threads.data?.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.title}
@@ -239,7 +241,7 @@ export function Tutor() {
           </select>
         </label>
         {threads.error && <ErrorMessage message={threads.error} retry={threads.reload} />}
-        <section className="chat-messages" aria-label="Диалог Tutor" aria-live="polite">
+        <section className="chat-messages" aria-label={tr('Диалог Tutor')} aria-live="polite">
           {messages.loading ? (
             <Loading />
           ) : messages.error ? (
@@ -247,14 +249,14 @@ export function Tutor() {
           ) : (
             messages.data?.map((message) => (
               <article className={`chat-message ${message.role}`} key={message.id}>
-                <h3>{message.role === 'user' ? 'Ты' : 'Tutor'}</h3>
+                <h3>{message.role === 'user' ? tr('Ты') : 'Tutor'}</h3>
                 <Answer content={message.content} citations={message.citations_json} />
               </article>
             ))
           )}
           {!threadId && (
             <p className="muted">
-              Выбери учебные материалы и задай вопрос. Без Ollama доступен поиск по словам.
+              {tr('Выбери учебные материалы и задай вопрос. Без Ollama доступен поиск по словам.')}
             </p>
           )}
         </section>
@@ -283,18 +285,18 @@ export function Tutor() {
           }}
         >
           <label>
-            Вопрос по лекции
+            {tr('Вопрос по лекции')}
             <textarea
               value={question}
               maxLength={4000}
               rows={3}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Например: что такое STP и зачем он нужен?"
+              placeholder={tr('Например: что такое STP и зачем он нужен?')}
             />
           </label>
           <div className="toolbar">
             <button className="btn primary" disabled={busy || generating || !question.trim()}>
-              Спросить Tutor
+              {tr('Спросить Tutor')}
             </button>
             <button
               type="button"
@@ -302,13 +304,15 @@ export function Tutor() {
               disabled={busy || !question.trim()}
               onClick={() => void search()}
             >
-              Поиск по словам
+              {tr('Поиск по словам')}
             </button>
           </div>
         </form>
         {searched && (
-          <section aria-label="Результаты поиска по словам">
-            <h3>Найдено: {results.length}</h3>
+          <section aria-label={tr('Результаты поиска по словам')}>
+            <h3>
+              {tr('Найдено:')} {results.length}
+            </h3>
             {results.map((ref) => (
               <Answer key={ref.chunk_id} content={ref.excerpt} citations={[ref]} />
             ))}
@@ -316,7 +320,7 @@ export function Tutor() {
         )}
       </section>
       <details className="panel">
-        <summary>История объяснений слайдов</summary>
+        <summary>{tr('История объяснений слайдов')}</summary>
         {explanations.loading ? (
           <Loading />
         ) : explanations.error ? (
@@ -324,7 +328,7 @@ export function Tutor() {
         ) : explanations.data?.length ? (
           explanations.data.map((item) => <ExplanationResult key={item.id} value={item} />)
         ) : (
-          <p className="muted">Открой PDF и нажми Explain.</p>
+          <p className="muted">{tr('Открой PDF и нажми Explain.')}</p>
         )}
       </details>
     </>
@@ -344,7 +348,8 @@ function IndexControl({ documentId }: { documentId: string }) {
     setJobId(status.data?.job?.id || '');
   }, [status.data]);
   async function index(force = false) {
-    if (force && !confirm('Пересоздать embeddings этой лекции? Это может занять время.')) return;
+    if (force && !confirm(tr('Пересоздать embeddings этой лекции? Это может занять время.')))
+      return;
     setBusy(true);
     setError('');
     try {
@@ -364,14 +369,14 @@ function IndexControl({ documentId }: { documentId: string }) {
   return (
     <div className="index-control">
       <p className="muted">
-        Индекс лекции: {status.data?.embedded ?? '…'} / {status.data?.chunks ?? '…'} фрагментов с
-        embeddings. Неизменившиеся фрагменты используются повторно.
+        {tr('Индекс лекции:')} {status.data?.embedded ?? '…'} / {status.data?.chunks ?? '…'}{' '}
+        {tr('фрагментов с embeddings. Неизменившиеся фрагменты используются повторно.')}
       </p>
       <button className="btn" disabled={busy} onClick={() => void index()}>
-        Индексировать лекцию
+        {tr('Индексировать лекцию')}
       </button>
       <button className="btn subtle" disabled={busy} onClick={() => void index(true)}>
-        Пересоздать embeddings
+        {tr('Пересоздать embeddings')}
       </button>
       {(error || status.error) && (
         <ErrorMessage message={error || status.error} retry={status.reload} />

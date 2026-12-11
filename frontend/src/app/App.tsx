@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -32,13 +33,13 @@ import { Cards } from '../pages/Cards';
 import { Exams } from '../pages/Exams';
 import '../practice.css';
 const nav = [
-  { to: '/', label: 'Обзор', icon: LayoutDashboard },
-  { to: '/courses', label: 'Предметы', icon: BookOpen },
-  { to: '/library', label: 'PDF-библиотека', icon: LibraryBig },
+  { to: '/', label: tr('Обзор'), icon: LayoutDashboard },
+  { to: '/courses', label: tr('Предметы'), icon: BookOpen },
+  { to: '/library', label: tr('PDF-библиотека'), icon: LibraryBig },
   { to: '/tutor', label: 'AI Tutor', icon: MessageCircle },
-  { to: '/quizzes', label: 'Экзамены', icon: ClipboardCheck },
-  { to: '/flashcards', label: 'Карточки', icon: Layers },
-  { to: '/planner', label: 'Планировщик', icon: CalendarDays },
+  { to: '/quizzes', label: tr('Экзамены'), icon: ClipboardCheck },
+  { to: '/flashcards', label: tr('Карточки'), icon: Layers },
+  { to: '/planner', label: tr('Планировщик'), icon: CalendarDays },
 ];
 
 export default function App() {
@@ -69,7 +70,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main">
-        К содержимому
+        {tr('К содержимому')}
       </a>
       <header className="mobile-header">
         <span className="brand">
@@ -78,7 +79,7 @@ export default function App() {
         <button
           ref={menuButton}
           className="icon-btn"
-          aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
+          aria-label={menuOpen ? tr('Закрыть меню') : tr('Открыть меню')}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(!menuOpen)}
         >
@@ -89,7 +90,7 @@ export default function App() {
         <button
           className="menu-overlay"
           tabIndex={-1}
-          aria-label="Закрыть меню"
+          aria-label={tr('Закрыть меню')}
           onClick={() => setMenuOpen(false)}
         />
       )}
@@ -103,11 +104,11 @@ export default function App() {
             <GraduationCap size={24} />
           </span>
           <span>
-            StudyOS<small>FMFI · ТВОЁ ПРОСТРАНСТВО</small>
+            StudyOS<small>{tr('FMFI · ТВОЁ ПРОСТРАНСТВО')}</small>
           </span>
         </NavLink>
-        <div className="nav-label">УЧЕБНОЕ ПРОСТРАНСТВО</div>
-        <nav aria-label="Основная навигация">
+        <div className="nav-label">{tr('УЧЕБНОЕ ПРОСТРАНСТВО')}</div>
+        <nav aria-label={tr('Основная навигация')}>
           {nav.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} onClick={() => setMenuOpen(false)}>
               <Icon size={19} />
@@ -118,11 +119,11 @@ export default function App() {
         <div className="sidebar-bottom">
           <NavLink to="/settings" className="settings-link" onClick={() => setMenuOpen(false)}>
             <Settings size={19} />
-            Настройки
+            {tr('Настройки')}
           </NavLink>
           <div className="local-indicator">
             <span />
-            Локально. Только для тебя.
+            {tr('Локально. Только для тебя.')}
           </div>
         </div>
       </aside>
@@ -142,9 +143,9 @@ export default function App() {
             path="*"
             element={
               <section>
-                <h1>Страница не найдена</h1>
+                <h1>{tr('Страница не найдена')}</h1>
                 <NavLink to="/" className="btn">
-                  Вернуться к обзору
+                  {tr('Вернуться к обзору')}
                 </NavLink>
               </section>
             }

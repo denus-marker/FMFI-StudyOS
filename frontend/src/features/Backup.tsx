@@ -1,17 +1,18 @@
+import { t as tr } from '../i18n';
 import { useState } from 'react';
 import { api } from '../lib/api/client';
 import { ErrorMessage } from '../components/Feedback';
 
 type Preview = { token: string; counts: Record<string, number> };
 const names: Record<string, string> = {
-  subjects: 'Предметы',
+  subjects: tr('Предметы'),
   documents: 'PDF',
-  notes: 'Заметки',
-  tasks: 'Задачи',
-  quizzes: 'Тесты',
-  attempts: 'Попытки',
-  flashcards: 'Карточки',
-  reviews: 'Повторения',
+  notes: tr('Заметки'),
+  tasks: tr('Задачи'),
+  quizzes: tr('Тесты'),
+  attempts: tr('Попытки'),
+  flashcards: tr('Карточки'),
+  reviews: tr('Повторения'),
 };
 export function Backup() {
   const [preview, setPreview] = useState<Preview>();
@@ -50,7 +51,7 @@ export function Backup() {
     if (token) {
       if (
         !confirm(
-          'Заменить текущие данные выбранной копией? Текущее состояние сохранится в backups.',
+          tr('Заменить текущие данные выбранной копией? Текущее состояние сохранится в backups.'),
         )
       )
         return;
@@ -63,7 +64,7 @@ export function Backup() {
   async function reset() {
     if (
       phrase !== 'RESET' ||
-      !confirm('Очистить рабочее пространство? Резервные копии останутся в папке backups.')
+      !confirm(tr('Очистить рабочее пространство? Резервные копии останутся в папке backups.'))
     )
       return;
     await api('/backup/reset', { method: 'POST', body: JSON.stringify({ confirm: true, phrase }) });
@@ -71,32 +72,36 @@ export function Backup() {
   }
   return (
     <section className="panel practice">
-      <h2>Данные и резервные копии</h2>
+      <h2>{tr('Данные и резервные копии')}</h2>
       <p className="muted">
-        Архив содержит личные данные и исходные PDF без шифрования. Храните его в безопасном месте.
+        {tr(
+          'Архив содержит личные данные и исходные PDF без шифрования. Храните его в безопасном месте.',
+        )}
       </p>
       <div className="practice-row">
         <button className="btn primary" disabled={busy} onClick={() => run(download)}>
-          Скачать ZIP
+          {tr('Скачать ZIP')}
         </button>
         <a className="btn" href="/api/v1/export/cards" download>
-          Карточки · CSV
+          {tr('Карточки · CSV')}
         </a>
         <a className="btn" href="/api/v1/export/notes" download>
-          Заметки · Markdown
+          {tr('Заметки · Markdown')}
         </a>
         <a className="btn" href="/api/v1/export/exams" download>
-          Тесты · JSON
+          {tr('Тесты · JSON')}
         </a>
       </div>
       <details>
-        <summary>Восстановить из ZIP</summary>
+        <summary>{tr('Восстановить из ZIP')}</summary>
         <p>
-          Используйте только собственные архивы StudyOS до 2 ГБ. Закройте другие вкладки приложения.
+          {tr(
+            'Используйте только собственные архивы StudyOS до 2 ГБ. Закройте другие вкладки приложения.',
+          )}
         </p>
         <div className="practice-row">
           <input
-            aria-label="Архив StudyOS"
+            aria-label={tr('Архив StudyOS')}
             type="file"
             accept=".zip"
             disabled={busy}
@@ -107,7 +112,7 @@ export function Backup() {
             }}
           />
           <button className="btn" disabled={!file || busy} onClick={() => run(() => restore())}>
-            Проверить архив
+            {tr('Проверить архив')}
           </button>
         </div>
         {preview && (
@@ -125,17 +130,17 @@ export function Backup() {
               disabled={busy}
               onClick={() => run(() => restore(preview.token))}
             >
-              Восстановить данные
+              {tr('Восстановить данные')}
             </button>
           </>
         )}
       </details>
       <details>
-        <summary>Очистить рабочее пространство</summary>
-        <p>Перед очисткой создаётся резервная копия. Для подтверждения введите RESET.</p>
+        <summary>{tr('Очистить рабочее пространство')}</summary>
+        <p>{tr('Перед очисткой создаётся резервная копия. Для подтверждения введите RESET.')}</p>
         <div className="practice-row">
           <input
-            aria-label="Подтверждение очистки"
+            aria-label={tr('Подтверждение очистки')}
             value={phrase}
             onChange={(e) => setPhrase(e.target.value)}
           />
@@ -144,11 +149,11 @@ export function Backup() {
             disabled={busy || phrase !== 'RESET'}
             onClick={() => run(reset)}
           >
-            Очистить данные
+            {tr('Очистить данные')}
           </button>
         </div>
       </details>
-      {busy && <p role="status">Обработка…</p>}
+      {busy && <p role="status">{tr('Обработка…')}</p>}
       {error && <ErrorMessage message={error} />}
     </section>
   );

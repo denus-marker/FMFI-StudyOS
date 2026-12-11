@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import { useState } from 'react';
 import { BookOpen, Plus, Search } from 'lucide-react';
 import { api } from '../lib/api/client';
@@ -45,49 +46,49 @@ export function Courses() {
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">ЗНАНИЯ ПО ПОЛОЧКАМ</div>
-          <h1>Мои предметы</h1>
-          <p className="page-subtitle">Каждому предмету — своё место и свой план.</p>
+          <div className="eyebrow">{tr('ЗНАНИЯ ПО ПОЛОЧКАМ')}</div>
+          <h1>{tr('Мои предметы')}</h1>
+          <p className="page-subtitle">{tr('Каждому предмету — своё место и свой план.')}</p>
         </div>
         <button className="btn primary" onClick={() => setEditing('new')}>
           <Plus size={17} />
-          Добавить предмет
+          {tr('Добавить предмет')}
         </button>
       </div>
       <div className="toolbar">
-        <div className="segmented" aria-label="Архив предметов">
+        <div className="segmented" aria-label={tr('Архив предметов')}>
           <button
             className={!archived ? 'selected' : ''}
             aria-pressed={!archived}
             onClick={() => setArchived(false)}
           >
-            Активные
+            {tr('Активные')}
           </button>
           <button
             className={archived ? 'selected' : ''}
             aria-pressed={archived}
             onClick={() => setArchived(true)}
           >
-            Архив
+            {tr('Архив')}
           </button>
         </div>
         <div className="search">
           <Search size={16} />
           <input
-            aria-label="Поиск предметов"
-            placeholder="Найти предмет…"
+            aria-label={tr('Поиск предметов')}
+            placeholder={tr('Найти предмет…')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
         <select
-          aria-label="Сортировка предметов"
+          aria-label={tr('Сортировка предметов')}
           value={sort}
           onChange={(e) => setSort(e.target.value)}
         >
-          <option value="name">По названию</option>
-          <option value="newest">Сначала новые</option>
-          <option value="oldest">Сначала старые</option>
+          <option value="name">{tr('По названию')}</option>
+          <option value="newest">{tr('Сначала новые')}</option>
+          <option value="oldest">{tr('Сначала старые')}</option>
         </select>
       </div>
       {error && <ErrorMessage message={error} />}
@@ -114,22 +115,22 @@ export function Courses() {
           <BookOpen size={34} />
           <h2>
             {query
-              ? 'Ничего не найдено'
+              ? tr('Ничего не найдено')
               : archived
-                ? 'Архив пока пуст'
-                : 'Начни с первого предмета'}
+                ? tr('Архив пока пуст')
+                : tr('Начни с первого предмета')}
           </h2>
           <p>
             {query
-              ? 'Попробуй другое название.'
+              ? tr('Попробуй другое название.')
               : archived
-                ? 'Архивация сохраняет предмет и его задачи.'
-                : 'Добавь предмет и собери его задачи в одном месте.'}
+                ? tr('Архивация сохраняет предмет и его задачи.')
+                : tr('Добавь предмет и собери его задачи в одном месте.')}
           </p>
           {!query && !archived && (
             <button className="btn primary" onClick={() => setEditing('new')}>
               <Plus size={16} />
-              Создать предмет
+              {tr('Создать предмет')}
             </button>
           )}
         </div>

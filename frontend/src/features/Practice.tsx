@@ -1,3 +1,4 @@
+import { t as tr, locale } from '../i18n';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { JobStatus, type AISettings } from './ai';
@@ -7,13 +8,13 @@ import { useLoad } from '../lib/useLoad';
 import { ErrorMessage, Loading } from '../components/Feedback';
 
 export const kinds: Record<string, string> = {
-  single_choice: 'Один вариант',
-  multiple_choice: 'Несколько вариантов',
-  short_answer: 'Краткий ответ',
-  open_answer: 'Развёрнутый ответ',
+  single_choice: tr('Один вариант'),
+  multiple_choice: tr('Несколько вариантов'),
+  short_answer: tr('Краткий ответ'),
+  open_answer: tr('Развёрнутый ответ'),
 };
 export const date = (value: string) =>
-  new Date(value).toLocaleString('ru-RU', {
+  new Date(value).toLocaleString(locale, {
     timeZone: 'Europe/Bratislava',
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -21,10 +22,10 @@ export const date = (value: string) =>
 export function Source({ id, page }: { id: string | null; page: number | null }) {
   return id && page ? (
     <Link className="source-link" to={'/documents/' + id + '?page=' + page}>
-      Открыть страницу {page} ↗
+      {tr('Открыть страницу')} {page} ↗
     </Link>
   ) : page ? (
-    <span className="muted">Источник удалён</span>
+    <span className="muted">{tr('Источник удалён')}</span>
   ) : null;
 }
 export function Generator({ cards = false, done }: { cards?: boolean; done: () => void }) {
@@ -44,12 +45,12 @@ export function Generator({ cards = false, done }: { cards?: boolean; done: () =
   if (!doc)
     return (
       <p className="panel">
-        Для генерации <Link to="/library">добавьте PDF</Link> с текстом.
+        {tr('Для генерации')} <Link to="/library">{tr('добавьте PDF')}</Link> {tr('с текстом.')}
       </p>
     );
   return (
     <section className="panel practice">
-      <h2>{cards ? 'Карточки из PDF' : 'Новый тест'}</h2>
+      <h2>{cards ? tr('Карточки из PDF') : tr('Новый тест')}</h2>
       <form
         className="form"
         onSubmit={async (e) => {
@@ -80,7 +81,7 @@ export function Generator({ cards = false, done }: { cards?: boolean; done: () =
         }}
       >
         <label>
-          Лекция
+          {tr('Лекция')}
           <select
             value={doc.id}
             onChange={(e) => {
@@ -91,14 +92,14 @@ export function Generator({ cards = false, done }: { cards?: boolean; done: () =
           >
             {ready.map((d) => (
               <option key={d.id} value={d.id}>
-                {d.filename_original} · {d.pages_count} стр.
+                {d.filename_original} · {d.pages_count} {tr('стр.')}
               </option>
             ))}
           </select>
         </label>
         <div className="practice-grid">
           <label>
-            Со страницы
+            {tr('Со страницы')}
             <input
               type="number"
               required
@@ -113,7 +114,7 @@ export function Generator({ cards = false, done }: { cards?: boolean; done: () =
             />
           </label>
           <label>
-            По страницу
+            {tr('По страницу')}
             <input
               type="number"
               required
@@ -124,7 +125,7 @@ export function Generator({ cards = false, done }: { cards?: boolean; done: () =
             />
           </label>
           <label>
-            Количество
+            {tr('Количество')}
             <select name="count">
               {[5, 10, 15].map((n) => (
                 <option key={n}>{n}</option>
@@ -132,7 +133,7 @@ export function Generator({ cards = false, done }: { cards?: boolean; done: () =
             </select>
           </label>
           <label>
-            Язык
+            {tr('Язык')}
             <select name="language" defaultValue={prefs.data?.language || 'sk'}>
               {['sk', 'uk', 'en', 'ru'].map((l) => (
                 <option key={l} value={l}>
@@ -144,7 +145,7 @@ export function Generator({ cards = false, done }: { cards?: boolean; done: () =
           {!cards && (
             <>
               <label>
-                Тип вопросов
+                {tr('Тип вопросов')}
                 <select name="kind">
                   {Object.entries(kinds).map(([k, v]) => (
                     <option key={k} value={k}>
@@ -154,11 +155,11 @@ export function Generator({ cards = false, done }: { cards?: boolean; done: () =
                 </select>
               </label>
               <label>
-                Сложность
+                {tr('Сложность')}
                 <select name="difficulty" defaultValue="medium">
-                  <option value="easy">Легко</option>
-                  <option value="medium">Средне</option>
-                  <option value="hard">Сложно</option>
+                  <option value="easy">{tr('Легко')}</option>
+                  <option value="medium">{tr('Средне')}</option>
+                  <option value="hard">{tr('Сложно')}</option>
                 </select>
               </label>
             </>
@@ -166,10 +167,10 @@ export function Generator({ cards = false, done }: { cards?: boolean; done: () =
         </div>
         <div className="practice-row">
           <button className="btn primary" disabled={busy}>
-            Создать из PDF
+            {tr('Создать из PDF')}
           </button>
           <small className="muted">
-            Локальная модель · до 30 страниц за раз. Длинные страницы сокращаются.
+            {tr('Локальная модель · до 30 страниц за раз. Длинные страницы сокращаются.')}
           </small>
         </div>
       </form>

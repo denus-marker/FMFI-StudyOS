@@ -1,3 +1,4 @@
+import { t as tr, locale } from '../i18n';
 import { StudyProgress } from '../features/StudyProgress';
 import { useState } from 'react';
 import { ArrowRight, BookOpen, CalendarDays, CheckCheck, Clock3, Plus, Sprout } from 'lucide-react';
@@ -15,7 +16,7 @@ export function Dashboard() {
   const data = useLoad(() => api<Overview>('/stats/overview'), [tick]);
   const [task, setTask] = useState<Task | 'new' | null>(null);
   const [deleting, setDeleting] = useState<Task | null>(null);
-  const date = new Intl.DateTimeFormat('ru-RU', {
+  const date = new Intl.DateTimeFormat(locale, {
     timeZone: TIMEZONE,
     weekday: 'long',
     day: 'numeric',
@@ -35,9 +36,11 @@ export function Dashboard() {
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">ТВОЙ УЧЕБНЫЙ ДЕНЬ</div>
-          <h1>Всё начинается здесь.</h1>
-          <p className="page-subtitle">Немного фокуса сегодня — больше уверенности завтра.</p>
+          <div className="eyebrow">{tr('ТВОЙ УЧЕБНЫЙ ДЕНЬ')}</div>
+          <h1>{tr('Всё начинается здесь.')}</h1>
+          <p className="page-subtitle">
+            {tr('Немного фокуса сегодня — больше уверенности завтра.')}
+          </p>
         </div>
         <div className="today-date">
           <CalendarDays size={15} />
@@ -46,51 +49,51 @@ export function Dashboard() {
       </div>
       <div className="welcome-banner">
         <div>
-          <span className="banner-label">В ТВОЁМ ТЕМПЕ</span>
+          <span className="banner-label">{tr('В ТВОЁМ ТЕМПЕ')}</span>
           <h2>
-            Большие цели.
+            {tr('Большие цели.')}
             <br />
-            Небольшие шаги.
+            {tr('Небольшие шаги.')}
           </h2>
           <p>
-            Выбери одну задачу и начни с неё.
+            {tr('Выбери одну задачу и начни с неё.')}
             <br />
-            StudyOS поможет держать остальное в порядке.
+            {tr('StudyOS поможет держать остальное в порядке.')}
           </p>
           <button className="btn primary" onClick={() => setTask('new')}>
             <Plus size={16} />
-            Запланировать задачу
+            {tr('Запланировать задачу')}
           </button>
         </div>
         <div className="banner-art" aria-hidden="true">
           <div className="art-circle">
             <Sprout size={70} strokeWidth={1.15} />
           </div>
-          <div className="art-caption">Расти каждый день</div>
+          <div className="art-caption">{tr('Расти каждый день')}</div>
         </div>
       </div>
       <div className="stats-grid">
         {[
           {
-            label: 'Активных предметов',
+            label: tr('Активных предметов'),
             value: overview.subjects_count,
             icon: BookOpen,
             to: '/courses',
           },
           {
-            label: 'Незавершённых задач',
+            label: tr('Незавершённых задач'),
             value: overview.active_tasks_count,
             icon: Clock3,
             to: '/planner?view=active',
           },
           {
-            label: 'Дедлайнов сегодня',
+            label: tr('Дедлайнов сегодня'),
             value: overview.today_count,
             icon: CalendarDays,
             to: '/planner?view=today',
           },
           {
-            label: 'Задач завершено',
+            label: tr('Задач завершено'),
             value: overview.completed_tasks_count,
             icon: CheckCheck,
             to: '/planner?view=completed',
@@ -112,19 +115,21 @@ export function Dashboard() {
         <section className="panel task-panel">
           <div className="section-heading">
             <div>
-              <h2>С чего начать сегодня</h2>
-              <p className="muted">Сначала сроки, затем приоритет.</p>
+              <h2>{tr('С чего начать сегодня')}</h2>
+              <p className="muted">{tr('Сначала сроки, затем приоритет.')}</p>
             </div>
             <button
               className="icon-btn"
-              aria-label="Добавить задачу"
+              aria-label={tr('Добавить задачу')}
               onClick={() => setTask('new')}
             >
               <Plus size={17} />
             </button>
           </div>
           {overview.overdue_count > 0 && (
-            <div className="overdue-notice">Просроченных задач: {overview.overdue_count}</div>
+            <div className="overdue-notice">
+              {tr('Просроченных задач:')} {overview.overdue_count}
+            </div>
           )}
           {overview.today_plan.length ? (
             <>
@@ -138,31 +143,33 @@ export function Dashboard() {
               {estimate > 0 && (
                 <div className="plan-estimate">
                   <Clock3 size={13} />
-                  {estimate} мин. по указанным тобой оценкам
+                  {estimate} {tr('мин. по указанным тобой оценкам')}
                 </div>
               )}
             </>
           ) : (
             <div className="empty-inline">
               <CheckCheck size={30} />
-              <h3>Можно выдохнуть</h3>
-              <p>Незавершённых задач нет. Добавь планы на следующий учебный день.</p>
+              <h3>{tr('Можно выдохнуть')}</h3>
+              <p>{tr('Незавершённых задач нет. Добавь планы на следующий учебный день.')}</p>
               <button className="btn" onClick={() => setTask('new')}>
-                Создать задачу
+                {tr('Создать задачу')}
                 <Plus size={14} />
               </button>
             </div>
           )}
           <Link className="text-link panel-link" to="/planner">
-            Весь планировщик
+            {tr('Весь планировщик')}
             <ArrowRight size={14} />
           </Link>
         </section>
         <section className="panel deadlines-panel">
           <div className="section-heading">
             <div>
-              <h2>Ближайшие дедлайны</h2>
-              <p className="muted">Всего открытых: {overview.deadlines_count}</p>
+              <h2>{tr('Ближайшие дедлайны')}</h2>
+              <p className="muted">
+                {tr('Всего открытых:')} {overview.deadlines_count}
+              </p>
             </div>
             <CalendarDays size={17} className="muted" />
           </div>
@@ -176,7 +183,7 @@ export function Dashboard() {
                   />
                   <div>
                     <button onClick={() => setTask(t)}>{t.title}</button>
-                    <small>{t.subject_name || 'Без предмета'}</small>
+                    <small>{t.subject_name || tr('Без предмета')}</small>
                     <time dateTime={t.due_at!}>{formatDate(t.due_at!)}</time>
                   </div>
                   <span
@@ -191,9 +198,9 @@ export function Dashboard() {
             <div className="empty-inline small">
               <CalendarDays size={27} />
               <p>
-                Дедлайнов пока нет.
+                {tr('Дедлайнов пока нет.')}
                 <br />
-                Добавь срок к любой задаче.
+                {tr('Добавь срок к любой задаче.')}
               </p>
             </div>
           )}
@@ -202,11 +209,11 @@ export function Dashboard() {
       <section>
         <div className="section-heading">
           <div>
-            <h2>Мои предметы</h2>
-            <p className="muted">Последние добавленные в твоё пространство.</p>
+            <h2>{tr('Мои предметы')}</h2>
+            <p className="muted">{tr('Последние добавленные в твоё пространство.')}</p>
           </div>
           <Link className="text-link" to="/courses">
-            Все предметы
+            {tr('Все предметы')}
             <ArrowRight size={14} />
           </Link>
         </div>
@@ -220,7 +227,7 @@ export function Dashboard() {
                 <div>
                   <h3>{s.name}</h3>
                   <p>
-                    {s.semester || 'Без семестра'} · {s.pending_tasks} задач
+                    {s.semester || tr('Без семестра')} · {s.pending_tasks} {tr('задач')}
                   </p>
                 </div>
                 <ArrowRight size={16} />
@@ -230,7 +237,7 @@ export function Dashboard() {
         ) : (
           <Link to="/courses" className="add-subject-tile">
             <Plus size={22} />
-            <span>Добавить первый предмет</span>
+            <span>{tr('Добавить первый предмет')}</span>
             <ArrowRight size={16} />
           </Link>
         )}
@@ -238,8 +245,8 @@ export function Dashboard() {
       <section className="panel recent-activity" aria-labelledby="activity-title">
         <div className="section-heading">
           <div>
-            <h2 id="activity-title">Последние изменения</h2>
-            <p className="muted">Предметы и задачи, которые ты недавно обновлял.</p>
+            <h2 id="activity-title">{tr('Последние изменения')}</h2>
+            <p className="muted">{tr('Предметы и задачи, которые ты недавно обновлял.')}</p>
           </div>
         </div>
         {overview.recent_activity.length ? (
@@ -251,7 +258,7 @@ export function Dashboard() {
                     <BookOpen size={16} />
                     <div>
                       <Link to={`/courses/${item.subject.id}`}>{item.subject.name}</Link>
-                      <small>Предмет</small>
+                      <small>{tr('Предмет')}</small>
                     </div>
                   </>
                 ) : (
@@ -259,7 +266,7 @@ export function Dashboard() {
                     <CheckCheck size={16} />
                     <div>
                       <button onClick={() => setTask(item.task)}>{item.task.title}</button>
-                      <small>Задача</small>
+                      <small>{tr('Задача')}</small>
                     </div>
                   </>
                 )}
@@ -269,7 +276,7 @@ export function Dashboard() {
           </ul>
         ) : (
           <div className="empty-inline">
-            Здесь появятся изменения после добавления предмета или задачи.
+            {tr('Здесь появятся изменения после добавления предмета или задачи.')}
           </div>
         )}
       </section>

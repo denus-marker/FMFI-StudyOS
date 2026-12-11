@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import { Library, SubjectNotes } from '../features/library';
 import { useState } from 'react';
 import { Archive, ArrowLeft, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
@@ -30,9 +31,10 @@ export function Course() {
     return (
       <>
         <Link to="/courses" className="back-link">
-          <ArrowLeft size={16} />К предметам
+          <ArrowLeft size={16} />
+          {tr('К предметам')}
         </Link>
-        <ErrorMessage message={data.error || 'Предмет не найден.'} retry={data.reload} />
+        <ErrorMessage message={data.error || tr('Предмет не найден.')} retry={data.reload} />
       </>
     );
   const { subject, tasks } = data.data;
@@ -60,23 +62,23 @@ export function Course() {
     <>
       <Link to="/courses" className="back-link">
         <ArrowLeft size={16} />
-        Все предметы
+        {tr('Все предметы')}
       </Link>
       <div className="page-heading">
         <div>
           <div className="eyebrow">
-            {subject.semester || 'МОЙ ПРЕДМЕТ'}
-            {subject.archived_at && ' · АРХИВ'}
+            {subject.semester || tr('МОЙ ПРЕДМЕТ')}
+            {subject.archived_at && tr(' · АРХИВ')}
           </div>
           <h1>{subject.name}</h1>
           <p className="page-subtitle preserve-lines">
-            {subject.description || 'Задачи и дедлайны этого предмета.'}
+            {subject.description || tr('Задачи и дедлайны этого предмета.')}
           </p>
         </div>
         <div className="header-actions">
           <button
             className="icon-btn"
-            aria-label="Редактировать предмет"
+            aria-label={tr('Редактировать предмет')}
             onClick={() => setEdit(true)}
           >
             <Pencil size={16} />
@@ -84,12 +86,18 @@ export function Course() {
           <button
             className="icon-btn"
             disabled={busy}
-            aria-label={subject.archived_at ? 'Восстановить предмет' : 'Архивировать предмет'}
+            aria-label={
+              subject.archived_at ? tr('Восстановить предмет') : tr('Архивировать предмет')
+            }
             onClick={() => void archive()}
           >
             {subject.archived_at ? <RotateCcw size={16} /> : <Archive size={16} />}
           </button>
-          <button className="icon-btn" aria-label="Удалить предмет" onClick={() => setRemove(true)}>
+          <button
+            className="icon-btn"
+            aria-label={tr('Удалить предмет')}
+            onClick={() => setRemove(true)}
+          >
             <Trash2 size={16} />
           </button>
         </div>
@@ -97,27 +105,27 @@ export function Course() {
       {error && <ErrorMessage message={error} />}
       {subject.archived_at && (
         <div className="notice">
-          Предмет в архиве. Все задачи сохранены и доступны в планировщике.
+          {tr('Предмет в архиве. Все задачи сохранены и доступны в планировщике.')}
         </div>
       )}
       <div className="mini-stats">
         <span>
-          <strong>{subject.task_count}</strong> всего задач
+          <strong>{subject.task_count}</strong> {tr('всего задач')}
         </span>
         <span>
-          <strong>{subject.pending_tasks}</strong> осталось
+          <strong>{subject.pending_tasks}</strong> {tr('осталось')}
         </span>
         <span>
-          <strong>{subject.task_count - subject.pending_tasks}</strong> завершено
+          <strong>{subject.task_count - subject.pending_tasks}</strong> {tr('завершено')}
         </span>
       </div>
       <Library subjectId={subject.id} />
       <section className="panel task-panel">
         <div className="section-heading">
-          <h2>Задачи предмета</h2>
+          <h2>{tr('Задачи предмета')}</h2>
           <button className="btn primary" onClick={() => setTask('new')}>
             <Plus size={16} />
-            Новая задача
+            {tr('Новая задача')}
           </button>
         </div>
         {tasks.length ? (
@@ -129,7 +137,7 @@ export function Course() {
           />
         ) : (
           <div className="empty-inline">
-            Пока нет задач. Добавь первую, чтобы спланировать учёбу.
+            {tr('Пока нет задач. Добавь первую, чтобы спланировать учёбу.')}
           </div>
         )}
       </section>

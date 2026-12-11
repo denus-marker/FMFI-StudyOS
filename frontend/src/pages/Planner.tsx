@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import { useState } from 'react';
 import { CalendarDays, Plus, Search } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
@@ -9,12 +10,12 @@ import { DeleteTask, TaskForm, TaskList } from '../features/tasks';
 import { useMinuteTick } from '../lib/useMinuteTick';
 
 const views = [
-  ['active', 'Активные'],
-  ['today', 'Сегодня'],
-  ['week', '7 дней'],
-  ['overdue', 'Просрочены'],
-  ['completed', 'Завершены'],
-  ['all', 'Все'],
+  ['active', tr('Активные')],
+  ['today', tr('Сегодня')],
+  ['week', tr('7 дней')],
+  ['overdue', tr('Просрочены')],
+  ['completed', tr('Завершены')],
+  ['all', tr('Все')],
 ];
 
 export function Planner() {
@@ -48,16 +49,16 @@ export function Planner() {
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">ШАГ ЗА ШАГОМ</div>
-          <h1>Планировщик</h1>
-          <p className="page-subtitle">Освободи голову. Запиши то, что нужно сделать.</p>
+          <div className="eyebrow">{tr('ШАГ ЗА ШАГОМ')}</div>
+          <h1>{tr('Планировщик')}</h1>
+          <p className="page-subtitle">{tr('Освободи голову. Запиши то, что нужно сделать.')}</p>
         </div>
         <button className="btn primary" onClick={() => setEditing('new')}>
           <Plus size={17} />
-          Новая задача
+          {tr('Новая задача')}
         </button>
       </div>
-      <div className="planner-tabs" aria-label="Период задач">
+      <div className="planner-tabs" aria-label={tr('Период задач')}>
         {views.map(([id, title]) => (
           <button
             key={id}
@@ -73,33 +74,33 @@ export function Planner() {
         <div className="search">
           <Search size={16} />
           <input
-            aria-label="Поиск задач"
-            placeholder="Найти задачу…"
+            aria-label={tr('Поиск задач')}
+            placeholder={tr('Найти задачу…')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
         <select
-          aria-label="Фильтр по предмету"
+          aria-label={tr('Фильтр по предмету')}
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
         >
-          <option value="">Все предметы</option>
+          <option value="">{tr('Все предметы')}</option>
           {subjects.data?.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
-              {s.archived_at ? ' (архив)' : ''}
+              {s.archived_at ? tr(' (архив)') : ''}
             </option>
           ))}
         </select>
         <select
-          aria-label="Сортировка задач"
+          aria-label={tr('Сортировка задач')}
           value={sort}
           onChange={(e) => setSort(e.target.value)}
         >
-          <option value="due">По дедлайну</option>
-          <option value="priority">По приоритету</option>
-          <option value="newest">Сначала новые</option>
+          <option value="due">{tr('По дедлайну')}</option>
+          <option value="priority">{tr('По приоритету')}</option>
+          <option value="newest">{tr('Сначала новые')}</option>
         </select>
       </div>
       {subjects.error && <ErrorMessage message={subjects.error} retry={subjects.reload} />}
@@ -109,7 +110,9 @@ export function Planner() {
         <ErrorMessage message={list.error} retry={list.reload} />
       ) : list.data?.length ? (
         <section className="panel task-panel">
-          <div className="list-caption">{list.data.length} задач · время в Europe/Bratislava</div>
+          <div className="list-caption">
+            {list.data.length} {tr('задач · время в Europe/Bratislava')}
+          </div>
           <TaskList
             tasks={list.data}
             onEdit={setEditing}
@@ -120,15 +123,15 @@ export function Planner() {
       ) : (
         <div className="empty-state">
           <CalendarDays size={34} />
-          <h2>В этом списке пока нет задач</h2>
+          <h2>{tr('В этом списке пока нет задач')}</h2>
           <p>
             {view === 'completed'
-              ? 'Выполненные задачи появятся здесь.'
-              : 'Добавь задачу или измени фильтры.'}
+              ? tr('Выполненные задачи появятся здесь.')
+              : tr('Добавь задачу или измени фильтры.')}
           </p>
           <button className="btn" onClick={() => setEditing('new')}>
             <Plus size={16} />
-            Создать задачу
+            {tr('Создать задачу')}
           </button>
         </div>
       )}

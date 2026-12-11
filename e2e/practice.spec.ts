@@ -63,3 +63,15 @@ test('PDF → scored exam → review → verified backup', async ({ page, reques
   await press('Проверить архив');
   await expect(page.getByRole('button', { name: 'Восстановить данные' })).toBeVisible();
 });
+
+test('language preference persists without changing study language', async ({ page, request }) => {
+  await request.patch('/api/v1/settings', { headers, data: { onboarding_completed: true } });
+  const before = await (await request.get('/api/v1/ai/settings')).json();
+  await page.goto('/settings');
+  await page.getByLabel('Язык интерфейса').selectOption('en');
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Flashcards', exact: true }).click();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Flashcards', exact: true })).toBeVisible();
+  expect((await (await request.get('/api/v1/ai/settings')).json()).language).toBe(before.language);
+});

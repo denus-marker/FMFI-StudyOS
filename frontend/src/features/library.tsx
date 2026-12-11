@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import ReactMarkdown from 'react-markdown';
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -52,11 +53,11 @@ export function Library({ subjectId, subjects }: { subjectId?: string; subjects?
   async function upload(file: File) {
     if (busy) return;
     if (!subjectId) {
-      setError('Выберите предмет перед загрузкой PDF.');
+      setError(tr('Выберите предмет перед загрузкой PDF.'));
       return;
     }
     if (file.size > 100 * 1024 * 1024) {
-      setError('Максимальный размер PDF — 100 МБ.');
+      setError(tr('Максимальный размер PDF — 100 МБ.'));
       return;
     }
     setBusy(true);
@@ -69,7 +70,8 @@ export function Library({ subjectId, subjects }: { subjectId?: string; subjects?
         method: 'POST',
         body: data,
       });
-      if (result.duplicate) setError('Этот PDF уже есть в предмете. Откройте существующую лекцию.');
+      if (result.duplicate)
+        setError(tr('Этот PDF уже есть в предмете. Откройте существующую лекцию.'));
       await refresh.current();
     } catch (e) {
       setError((e as Error).message);
@@ -80,7 +82,10 @@ export function Library({ subjectId, subjects }: { subjectId?: string; subjects?
   async function remove(doc: Doc) {
     if (
       !confirm(
-        `Удалить «${doc.filename_original}» и оригинальный файл? Заметки сохранятся с пометкой «источник удалён».`,
+        tr(
+          'Удалить «{}» и оригинальный файл? Заметки сохранятся с пометкой «источник удалён».',
+          doc.filename_original,
+        ),
       )
     )
       return;
@@ -102,7 +107,7 @@ export function Library({ subjectId, subjects }: { subjectId?: string; subjects?
       }}
     >
       <div className="section-heading">
-        <h2>Лекции PDF</h2>
+        <h2>{tr('Лекции PDF')}</h2>
         <button
           type="button"
           className="btn primary"
@@ -110,11 +115,11 @@ export function Library({ subjectId, subjects }: { subjectId?: string; subjects?
           onClick={() => input.current?.click()}
         >
           <Upload size={17} />
-          {busy ? 'Загружаем…' : 'Загрузить PDF'}
+          {busy ? tr('Загружаем…') : tr('Загрузить PDF')}
         </button>
         <input
           ref={input}
-          aria-label="Загрузить PDF"
+          aria-label={tr('Загрузить PDF')}
           type="file"
           accept="application/pdf,.pdf"
           disabled={busy || !subjectId}
@@ -128,10 +133,10 @@ export function Library({ subjectId, subjects }: { subjectId?: string; subjects?
       </div>
       {!subjectId && (
         <p className="notice">
-          Для загрузки PDF выбери предмет в списке выше. Сейчас показаны все лекции.
+          {tr('Для загрузки PDF выбери предмет в списке выше. Сейчас показаны все лекции.')}
         </p>
       )}
-      <p className="muted">Перетащи PDF сюда или выбери файл. До 100 МБ и 1000 страниц.</p>
+      <p className="muted">{tr('Перетащи PDF сюда или выбери файл. До 100 МБ и 1000 страниц.')}</p>
       {error && <ErrorMessage message={error} />}
       {loadError && <ErrorMessage message={loadError} retry={() => void refresh.current()} />}
       {loading ? (
@@ -147,19 +152,19 @@ export function Library({ subjectId, subjects }: { subjectId?: string; subjects?
                     <p className="muted">
                       <Link to={`/courses/${doc.subject_id}`}>
                         {subjects.find((subject) => subject.id === doc.subject_id)?.name ||
-                          'Открыть предмет'}
+                          tr('Открыть предмет')}
                       </Link>
                     </p>
                   )}
                   <p className="muted">
-                    {doc.pages_count} стр. ·{' '}
+                    {doc.pages_count} {tr('стр. ·')}{' '}
                     {(
                       {
-                        queued: 'В очереди',
-                        extracting: 'Извлекаем текст',
-                        ready: 'Готово',
-                        partial: 'Требует проверки',
-                        failed: 'Ошибка',
+                        queued: tr('В очереди'),
+                        extracting: tr('Извлекаем текст'),
+                        ready: tr('Готово'),
+                        partial: tr('Требует проверки'),
+                        failed: tr('Ошибка'),
                       } as Record<string, string>
                     )[doc.status] || doc.status}
                   </p>
@@ -168,16 +173,18 @@ export function Library({ subjectId, subjects }: { subjectId?: string; subjects?
                 <button
                   className="btn"
                   onClick={() => void remove(doc)}
-                  aria-label={`Удалить лекцию ${doc.filename_original}`}
+                  aria-label={tr('Удалить лекцию {}', doc.filename_original)}
                 >
-                  Удалить
+                  {tr('Удалить')}
                 </button>
               </li>
             ))}
           </ul>
           {!docs.length && !loadError && (
             <p className="muted">
-              {subjectId ? 'В этом предмете пока нет лекций.' : 'В библиотеке пока нет лекций.'}
+              {subjectId
+                ? tr('В этом предмете пока нет лекций.')
+                : tr('В библиотеке пока нет лекций.')}
             </p>
           )}
         </>
@@ -245,30 +252,34 @@ export function SubjectNotes({ subjectId }: { subjectId: string }) {
   }
   return (
     <section className="panel">
-      <h2>Заметки предмета</h2>
+      <h2>{tr('Заметки предмета')}</h2>
       <button
         className="btn"
         onClick={() => {
-          if (dirty && !confirm('Отбросить изменения?')) return;
+          if (dirty && !confirm(tr('Отбросить изменения?'))) return;
           setSelected('');
           setTitle('');
           setBody('');
           setDirty(false);
         }}
       >
-        Новая заметка предмета
+        {tr('Новая заметка предмета')}
       </button>
       {error && <ErrorMessage message={error} />}
-      <input aria-label="Найти заметку предмета" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input
+        aria-label={tr('Найти заметку предмета')}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
       {notes.map((n) => (
         <article key={n.id}>
           <h3>{n.title}</h3>
           {n.source_deleted ? (
-            <p className="notice">Источник удалён</p>
+            <p className="notice">{tr('Источник удалён')}</p>
           ) : (
             n.document_id && (
               <Link to={`/documents/${n.document_id}?page=${n.page_number || 1}`}>
-                Открыть источник · стр. {n.page_number || 1}
+                {tr('Открыть источник · стр.')} {n.page_number || 1}
               </Link>
             )
           )}
@@ -286,12 +297,12 @@ export function SubjectNotes({ subjectId }: { subjectId: string }) {
               setBody(n.body_md);
             }}
           >
-            Изменить заметку {n.title}
+            {tr('Изменить заметку')} {n.title}
           </button>
           <button
             className="btn"
             onClick={async () => {
-              if (!confirm('Удалить заметку?')) return;
+              if (!confirm(tr('Удалить заметку?'))) return;
               try {
                 await api(`/notes/${n.id}?confirm=true`, { method: 'DELETE' });
                 void load();
@@ -300,13 +311,13 @@ export function SubjectNotes({ subjectId }: { subjectId: string }) {
               }
             }}
           >
-            Удалить заметку {n.title}
+            {tr('Удалить заметку')} {n.title}
           </button>
         </article>
       ))}
       <div className="form">
         <label>
-          Название заметки предмета
+          {tr('Название заметки предмета')}
           <input
             maxLength={200}
             value={title}
@@ -317,7 +328,7 @@ export function SubjectNotes({ subjectId }: { subjectId: string }) {
           />
         </label>
         <label>
-          Текст заметки предмета
+          {tr('Текст заметки предмета')}
           <textarea
             rows={3}
             value={body}
@@ -328,7 +339,7 @@ export function SubjectNotes({ subjectId }: { subjectId: string }) {
           />
         </label>
         <button className="btn" disabled={!title.trim()} onClick={() => void save()}>
-          Сохранить заметку предмета
+          {tr('Сохранить заметку предмета')}
         </button>
       </div>
     </section>

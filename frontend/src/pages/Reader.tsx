@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import ReactMarkdown from 'react-markdown';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -80,7 +81,7 @@ export function Reader() {
         if (active) setPdf(value);
       })
       .catch((e) => {
-        if (active) setError(`Не удалось открыть PDF: ${e.message}`);
+        if (active) setError(tr('Не удалось открыть PDF: {}', e.message));
       });
     return () => {
       active = false;
@@ -117,7 +118,7 @@ export function Reader() {
   async function saveNote() {
     if (!doc || !title.trim() || saving.current) return;
     saving.current = true;
-    setSaved('Сохраняем…');
+    setSaved(tr('Сохраняем…'));
     try {
       const n = await api<Note>(selected ? `/notes/${selected}` : '/notes', {
         method: selected ? 'PATCH' : 'POST',
@@ -131,10 +132,10 @@ export function Reader() {
       });
       setSelected(n.id);
       setDirty(false);
-      setSaved('Сохранено');
+      setSaved(tr('Сохранено'));
       void loadNotes();
     } catch (e) {
-      setSaved('Не сохранено');
+      setSaved(tr('Не сохранено'));
       setError((e as Error).message);
     } finally {
       saving.current = false;
@@ -157,7 +158,7 @@ export function Reader() {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
   function go(page: number) {
-    if (dirty && !confirm('Есть несохранённая заметка. Перейти на другую страницу?')) return;
+    if (dirty && !confirm(tr('Есть несохранённая заметка. Перейти на другую страницу?'))) return;
     setParams({ page: String(page) });
     setSelected('');
     setTitle('');
@@ -174,18 +175,18 @@ export function Reader() {
   }
   return (
     <>
-      <Link to={doc ? `/courses/${doc.subject_id}` : '/courses'}>← К предмету</Link>
-      <h1>{doc?.filename_original || 'Лекция'}</h1>
+      <Link to={doc ? `/courses/${doc.subject_id}` : '/courses'}>{tr('← К предмету')}</Link>
+      <h1>{doc?.filename_original || tr('Лекция')}</h1>
       {doc && (
         <div className="practice-row">
           <Link className="btn" to={`/quizzes?document=${doc.id}&page=${number}`}>
-            Тест по лекции
+            {tr('Тест по лекции')}
           </Link>
           <Link className="btn" to={`/flashcards?document=${doc.id}&page=${number}`}>
-            Карточки по лекции
+            {tr('Карточки по лекции')}
           </Link>
           <Link className="btn" to={`/tutor?document=${doc.id}`}>
-            Спросить о лекции · AI Tutor
+            {tr('Спросить о лекции · AI Tutor')}
           </Link>
         </div>
       )}
@@ -200,12 +201,12 @@ export function Reader() {
       )}
       <div className="toolbar">
         <button className="btn" disabled={number <= 1} onClick={() => go(number - 1)}>
-          Назад
+          {tr('Назад')}
         </button>
         <label>
-          Страница{' '}
+          {tr('Страница')}{' '}
           <input
-            aria-label="Номер страницы"
+            aria-label={tr('Номер страницы')}
             type="number"
             min={1}
             max={doc?.pages_count || 1}
@@ -217,15 +218,21 @@ export function Reader() {
             style={{ width: 80 }}
           />
         </label>
-        <span>из {doc?.pages_count || '…'}</span>
+        <span>
+          {tr('из')} {doc?.pages_count || '…'}
+        </span>
         <button
           className="btn"
           disabled={number >= (doc?.pages_count || 1)}
           onClick={() => go(number + 1)}
         >
-          Вперёд
+          {tr('Вперёд')}
         </button>
-        <select aria-label="Масштаб" value={zoom} onChange={(e) => setZoom(Number(e.target.value))}>
+        <select
+          aria-label={tr('Масштаб')}
+          value={zoom}
+          onChange={(e) => setZoom(Number(e.target.value))}
+        >
           {[0.5, 0.75, 1, 1.25, 1.5, 2].map((z) => (
             <option key={z} value={z}>
               {z * 100}%
@@ -237,27 +244,27 @@ export function Reader() {
           disabled={doc?.status === 'queued' || doc?.status === 'extracting'}
           onClick={() => void retry()}
         >
-          Повторить индексирование
+          {tr('Повторить индексирование')}
         </button>
       </div>
       <div className="reader-grid">
-        <section className="panel pdf-canvas" aria-label={`PDF страница ${number}`}>
-          {!rendered && <p role="status">Открываем страницу…</p>}
+        <section className="panel pdf-canvas" aria-label={tr('PDF страница {}', number)}>
+          {!rendered && <p role="status">{tr('Открываем страницу…')}</p>}
           <canvas
             ref={canvas}
-            aria-label={`Оригинал страницы ${number}`}
+            aria-label={tr('Оригинал страницы {}', number)}
             data-rendered={rendered}
           />
         </section>
         <aside>
-          <div className="segmented reader-tabs" role="tablist" aria-label="Режим чтения">
+          <div className="segmented reader-tabs" role="tablist" aria-label={tr('Режим чтения')}>
             <button
               role="tab"
               aria-selected={tab === 'explain'}
               className={tab === 'explain' ? 'selected' : ''}
               onClick={() => setTab('explain')}
             >
-              Объяснение
+              {tr('Объяснение')}
             </button>
             <button
               role="tab"
@@ -265,7 +272,7 @@ export function Reader() {
               className={tab === 'notes' ? 'selected' : ''}
               onClick={() => setTab('notes')}
             >
-              Текст и заметки
+              {tr('Текст и заметки')}
             </button>
           </div>
           {doc && (
@@ -279,12 +286,12 @@ export function Reader() {
             </div>
           )}
           <section className="panel" hidden={tab !== 'notes'}>
-            <h2>Текст и поиск</h2>
+            <h2>{tr('Текст и поиск')}</h2>
             <input
-              aria-label="Поиск в PDF"
+              aria-label={tr('Поиск в PDF')}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Найти в лекции…"
+              placeholder={tr('Найти в лекции…')}
             />
             {query && (
               <ul>
@@ -293,7 +300,7 @@ export function Reader() {
                   .map((p) => (
                     <li key={p.page_number}>
                       <button className="btn" onClick={() => go(p.page_number)}>
-                        Страница {p.page_number}
+                        {tr('Страница')} {p.page_number}
                       </button>
                     </li>
                   ))}
@@ -302,14 +309,15 @@ export function Reader() {
             {doc?.error_message && <p className="notice">{doc.error_message}</p>}
             {current?.has_images && (
               <p className="notice">
-                Страница может содержать схему или изображение. Извлечённый текст не описывает схему
-                полностью.
+                {tr(
+                  'Страница может содержать схему или изображение. Извлечённый текст не описывает схему полностью.',
+                )}
               </p>
             )}
             {current && (
               <>
                 <p className="muted">
-                  Качество: {current.quality_status} · OCR: {current.ocr_status}
+                  {tr('Качество:')} {current.quality_status} · OCR: {current.ocr_status}
                 </p>
                 <label>
                   <input
@@ -335,20 +343,22 @@ export function Reader() {
                       }
                     }}
                   />{' '}
-                  Изучено
+                  {tr('Изучено')}
                 </label>
                 <details>
-                  <summary>Извлечённый текст</summary>
+                  <summary>{tr('Извлечённый текст')}</summary>
                   <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                     {current.text ||
-                      'Читаемый текст не найден. Установите Tesseract и повторите индексирование.'}
+                      tr(
+                        'Читаемый текст не найден. Установите Tesseract и повторите индексирование.',
+                      )}
                   </pre>
                 </details>
               </>
             )}
-            <h2>Заметки</h2>
+            <h2>{tr('Заметки')}</h2>
             <input
-              aria-label="Поиск заметок"
+              aria-label={tr('Поиск заметок')}
               value={noteQuery}
               onChange={(e) => setNoteQuery(e.target.value)}
             />
@@ -362,7 +372,7 @@ export function Reader() {
                     <button
                       className="btn"
                       onClick={() => {
-                        if (dirty && !confirm('Отбросить несохранённые изменения?')) return;
+                        if (dirty && !confirm(tr('Отбросить несохранённые изменения?'))) return;
                         if (n.page_number) setParams({ page: String(n.page_number) });
                         setSelected(n.id);
                         setTitle(n.title);
@@ -370,7 +380,7 @@ export function Reader() {
                         setDirty(false);
                       }}
                     >
-                      {n.title} · стр. {n.page_number}
+                      {n.title} {tr('· стр.')} {n.page_number}
                     </button>
                   </li>
                 ))}
@@ -378,18 +388,18 @@ export function Reader() {
             <button
               className="btn"
               onClick={() => {
-                if (dirty && !confirm('Отбросить изменения?')) return;
+                if (dirty && !confirm(tr('Отбросить изменения?'))) return;
                 setSelected('');
                 setTitle('');
                 setBody('');
                 setDirty(false);
               }}
             >
-              Новая заметка
+              {tr('Новая заметка')}
             </button>
             <div className="form">
               <label>
-                Заголовок заметки
+                {tr('Заголовок заметки')}
                 <input
                   value={title}
                   maxLength={200}
@@ -417,14 +427,14 @@ export function Reader() {
                 disabled={!title.trim()}
                 onClick={() => void saveNote()}
               >
-                Сохранить заметку
+                {tr('Сохранить заметку')}
               </button>
               <span role="status">{saved}</span>
               {selected && (
                 <button
                   className="btn danger"
                   onClick={async () => {
-                    if (!confirm('Удалить заметку?')) return;
+                    if (!confirm(tr('Удалить заметку?'))) return;
                     try {
                       await api(`/notes/${selected}?confirm=true`, { method: 'DELETE' });
                       setSelected('');
@@ -437,11 +447,11 @@ export function Reader() {
                     }
                   }}
                 >
-                  Удалить заметку
+                  {tr('Удалить заметку')}
                 </button>
               )}
             </div>
-            <p className="muted">Предпросмотр Markdown:</p>
+            <p className="muted">{tr('Предпросмотр Markdown:')}</p>
             <div className="note-preview">
               <ReactMarkdown skipHtml disallowedElements={['img']}>
                 {body}

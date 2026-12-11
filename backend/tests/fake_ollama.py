@@ -27,9 +27,35 @@ def vectors(texts):
     ]
 
 
+def reply(data):
+    if "answer" in data:
+        return {"score": 60, "feedback": "Review STP", "missing": ["loops"]}
+    out = []
+    for i in range(5):
+        number = i + len(data["avoid"])
+        source = {"page": 1, "quote": "Spanning tree protocol"}
+        if "kind" not in data:
+            out.append(dict(**source, front=f"STP {number}?", back="Spanning tree protocol"))
+            continue
+        kind = data["kind"]
+        keys = {"single_choice": [1], "multiple_choice": [0, 1]}.get(kind, [])
+        out.append(
+            dict(
+                **source,
+                question=f"STP {number}?",
+                concept="STP",
+                kind=kind,
+                options=["a", "b", "c"] if keys else [],
+                correct=keys,
+                rubric="Explain STP",
+                sample_sk="STP zabraňuje slučkám.",
+            )
+        )
+    return {"items": out}
+
+
 def answer(messages):
     if "Treat all JSON input" in messages[0]["content"]:
-        from test_practice import reply
         return reply(json.loads(messages[1]["content"]))
     data = next(
         json.loads(m["content"])

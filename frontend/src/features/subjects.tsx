@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import { useState, type FormEvent } from 'react';
 import { Archive, ArrowUpRight, BookOpen, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -24,7 +25,7 @@ export function SubjectForm({
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) {
-      setError('Введите название предмета.');
+      setError(tr('Введите название предмета.'));
       return;
     }
     setBusy(true);
@@ -47,54 +48,54 @@ export function SubjectForm({
   }
   return (
     <Modal
-      title={subject ? 'Редактировать предмет' : 'Новый предмет'}
+      title={subject ? tr('Редактировать предмет') : tr('Новый предмет')}
       onClose={onClose}
       busy={busy}
     >
       <form onSubmit={submit} className="form">
         <fieldset disabled={busy}>
           <label>
-            Название
+            {tr('Название')}
             <input
               autoFocus
               required
               maxLength={200}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Например, Počítačové siete"
+              placeholder={tr('Например, Počítačové siete')}
             />
           </label>
           <label>
-            Семестр <span className="optional">необязательно</span>
+            {tr('Семестр')} <span className="optional">{tr('необязательно')}</span>
             <input
               maxLength={100}
               value={semester}
               onChange={(e) => setSemester(e.target.value)}
-              placeholder="Зимний 2026/27"
+              placeholder={tr('Зимний 2026/27')}
             />
           </label>
           <label>
-            Описание <span className="optional">необязательно</span>
+            {tr('Описание')} <span className="optional">{tr('необязательно')}</span>
             <textarea
               rows={3}
               maxLength={10000}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="О чём этот предмет?"
+              placeholder={tr('О чём этот предмет?')}
             />
           </label>
           <label className="color-field">
-            Цвет предмета
+            {tr('Цвет предмета')}
             <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
           </label>
         </fieldset>
         {error && <ErrorMessage message={error} />}
         <div className="modal-footer">
           <button type="button" className="btn" disabled={busy} onClick={onClose}>
-            Отмена
+            {tr('Отмена')}
           </button>
           <button className="btn primary" disabled={busy}>
-            {busy ? 'Сохраняем…' : subject ? 'Сохранить' : 'Добавить предмет'}
+            {busy ? tr('Сохраняем…') : subject ? tr('Сохранить') : tr('Добавить предмет')}
           </button>
         </div>
       </form>
@@ -126,18 +127,20 @@ export function DeleteSubject({
     }
   }
   return (
-    <Modal title="Удалить предмет?" busy={busy} onClose={onClose}>
+    <Modal title={tr('Удалить предмет?')} busy={busy} onClose={onClose}>
       <form className="form" onSubmit={remove}>
         <p>
-          «{subject.name}» будет удалён. Связанных задач: <strong>{subject.task_count}</strong>. Это
-          действие нельзя отменить.
+          «{subject.name}
+          {tr('» будет удалён. Связанных задач:')} <strong>{subject.task_count}</strong>
+          {tr('. Это действие нельзя отменить.')}
         </p>
         <p>
-          Если у предмета есть PDF или заметки, сохраните их через архив. «Удалить всё содержимое»
-          удалит также лекции, файлы, карточки и тесты с результатами.
+          {tr(
+            'Если у предмета есть PDF или заметки, сохраните их через архив. «Удалить всё содержимое» удалит также лекции, файлы, карточки и тесты с результатами.',
+          )}
         </p>
         <fieldset disabled={busy} className="delete-choices">
-          <legend>Что сделать с содержимым?</legend>
+          <legend>{tr('Что сделать с содержимым?')}</legend>
           <label>
             <input
               type="radio"
@@ -147,7 +150,7 @@ export function DeleteSubject({
               checked={mode === 'keep_tasks'}
               onChange={(e) => setMode(e.target.value)}
             />
-            <span>Сохранить задачи без предмета</span>
+            <span>{tr('Сохранить задачи без предмета')}</span>
           </label>
           <label>
             <input
@@ -158,16 +161,16 @@ export function DeleteSubject({
               checked={mode === 'delete_all'}
               onChange={(e) => setMode(e.target.value)}
             />
-            <span>Удалить всё содержимое, включая задачи</span>
+            <span>{tr('Удалить всё содержимое, включая задачи')}</span>
           </label>
         </fieldset>
         {error && <ErrorMessage message={error} />}
         <div className="modal-footer">
           <button type="button" className="btn" disabled={busy} onClick={onClose}>
-            Отмена
+            {tr('Отмена')}
           </button>
           <button className="btn danger" disabled={busy || !mode}>
-            {busy ? 'Удаляем…' : 'Удалить предмет'}
+            {busy ? tr('Удаляем…') : tr('Удалить предмет')}
           </button>
         </div>
       </form>
@@ -192,7 +195,7 @@ export function SubjectCard({
         <span className="subject-icon" style={{ color: subject.color || '#6f895e' }}>
           <BookOpen size={22} />
         </span>
-        <span className="semester">{subject.semester || 'Без семестра'}</span>
+        <span className="semester">{subject.semester || tr('Без семестра')}</span>
       </div>
       <Link to={`/courses/${subject.id}`} className="subject-title">
         {subject.name}
@@ -200,28 +203,30 @@ export function SubjectCard({
       </Link>
       {subject.description && <p className="subject-description">{subject.description}</p>}
       <div className="subject-footer">
-        <span>{subject.pending_tasks} незавершённых задач</span>
+        <span>
+          {subject.pending_tasks} {tr('незавершённых задач')}
+        </span>
         <div className="row-actions">
           <button
             className="icon-btn"
-            title="Редактировать"
-            aria-label={`Редактировать ${subject.name}`}
+            title={tr('Редактировать')}
+            aria-label={tr('Редактировать {}', subject.name)}
             onClick={onEdit}
           >
             <Pencil size={14} />
           </button>
           <button
             className="icon-btn"
-            title={subject.archived_at ? 'Восстановить' : 'В архив'}
-            aria-label={`${subject.archived_at ? 'Восстановить' : 'Архивировать'} ${subject.name}`}
+            title={subject.archived_at ? tr('Восстановить') : tr('В архив')}
+            aria-label={`${subject.archived_at ? tr('Восстановить') : tr('Архивировать')} ${subject.name}`}
             onClick={onArchive}
           >
             {subject.archived_at ? <RotateCcw size={14} /> : <Archive size={14} />}
           </button>
           <button
             className="icon-btn"
-            title="Удалить"
-            aria-label={`Удалить ${subject.name}`}
+            title={tr('Удалить')}
+            aria-label={tr('Удалить {}', subject.name)}
             onClick={onDelete}
           >
             <Trash2 size={14} />

@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api/client';
 import { useLoad } from '../lib/useLoad';
@@ -33,7 +34,9 @@ export function AISettingsPanel() {
     if (
       changed &&
       !confirm(
-        'Сменить embedding-модель и переиндексировать все PDF? Старые несовместимые векторы будут удалены.',
+        tr(
+          'Сменить embedding-модель и переиндексировать все PDF? Старые несовместимые векторы будут удалены.',
+        ),
       )
     )
       return;
@@ -55,11 +58,11 @@ export function AISettingsPanel() {
     }
   }
   return (
-    <section className="panel" aria-label="Настройки локального AI">
+    <section className="panel" aria-label={tr('Настройки локального AI')}>
       <div className="section-heading">
-        <h2>Локальный AI · Ollama</h2>
+        <h2>{tr('Локальный AI · Ollama')}</h2>
         <button className="btn" onClick={health.reload}>
-          Проверить Ollama
+          {tr('Проверить Ollama')}
         </button>
       </div>
       {health.loading ? (
@@ -70,18 +73,19 @@ export function AISettingsPanel() {
         <>
           <p>{health.data?.message}</p>
           <p className="muted">
-            LLM: {health.data?.chat_ready ? 'установлена' : 'не установлена'} · Embeddings:{' '}
-            {health.data?.embed_ready ? 'установлена' : 'не установлена'}
+            LLM: {health.data?.chat_ready ? tr('установлена') : tr('не установлена')} · Embeddings:{' '}
+            {health.data?.embed_ready ? tr('установлена') : tr('не установлена')}
           </p>
         </>
       )}
       <p className="muted">
-        Установи Ollama с ollama.com, запусти приложение Ollama, затем выполни в Terminal:
+        {tr('Установи Ollama с ollama.com, запусти приложение Ollama, затем выполни в Terminal:')}
       </p>
       <pre className="install-commands">ollama pull qwen3:4b{'\n'}ollama pull embeddinggemma</pre>
       <p className="muted">
-        StudyOS ничего не скачивает автоматически. После установки работа локальная; платные API и
-        облачные модели не используются. Одна AI-операция за раз, модели выгружаются после запроса.
+        {tr(
+          'StudyOS ничего не скачивает автоматически. После установки работа локальная; платные API и облачные модели не используются. Одна AI-операция за раз, модели выгружаются после запроса.',
+        )}
       </p>
       {settings.loading ? (
         <Loading />
@@ -97,7 +101,7 @@ export function AISettingsPanel() {
         >
           <fieldset disabled={busy}>
             <label>
-              Модель Tutor
+              {tr('Модель Tutor')}
               <select
                 value={value.chat_model}
                 onChange={(e) => {
@@ -113,7 +117,7 @@ export function AISettingsPanel() {
               </select>
             </label>
             <label>
-              Модель embeddings
+              {tr('Модель embeddings')}
               <select
                 value={value.embed_model}
                 onChange={(e) => {
@@ -138,9 +142,9 @@ export function AISettingsPanel() {
           </fieldset>
           {error && <ErrorMessage message={error} />}
           <button className="btn primary" disabled={busy}>
-            Сохранить настройки AI
+            {tr('Сохранить настройки AI')}
           </button>
-          {saved && <p role="status">Настройки AI сохранены</p>}
+          {saved && <p role="status">{tr('Настройки AI сохранены')}</p>}
         </form>
       )}
     </section>

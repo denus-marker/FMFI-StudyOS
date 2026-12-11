@@ -2,6 +2,7 @@ import json
 import time
 
 import pytest
+from fake_ollama import reply
 from test_documents import complete, pdf_bytes, upload
 
 
@@ -14,33 +15,6 @@ class Teacher:
 
     async def chat(self, messages, **kwargs):
         return json.dumps(reply(json.loads(messages[1]["content"])))
-
-
-def reply(data):
-    if "answer" in data:
-        return {"score": 60, "feedback": "Review STP", "missing": ["loops"]}
-    out = []
-    for i in range(5):
-        number = i + len(data["avoid"])
-        source = {"page": 1, "quote": "Spanning tree protocol"}
-        if "kind" not in data:
-            out.append(dict(**source, front=f"STP {number}?", back="Spanning tree protocol"))
-            continue
-        kind = data["kind"]
-        keys = {"single_choice": [1], "multiple_choice": [0, 1]}.get(kind, [])
-        out.append(
-            dict(
-                **source,
-                question=f"STP {number}?",
-                concept="STP",
-                kind=kind,
-                options=["a", "b", "c"] if keys else [],
-                correct=keys,
-                rubric="Explain STP",
-                sample_sk="STP zabraňuje slučkám.",
-            )
-        )
-    return {"items": out}
 
 
 def generate(client, kind="single_choice", count=5):

@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import { useState, type FormEvent } from 'react';
 import { CalendarDays, Check, Circle, Clock3, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -17,14 +18,14 @@ import { Modal } from '../components/Modal';
 import { ErrorMessage, Loading } from '../components/Feedback';
 
 export const priorities: Record<Priority, string> = {
-  high: 'Высокий',
-  medium: 'Средний',
-  low: 'Низкий',
+  high: tr('Высокий'),
+  medium: tr('Средний'),
+  low: tr('Низкий'),
 };
 export const statuses: Record<TaskStatus, string> = {
-  todo: 'К выполнению',
-  in_progress: 'В работе',
-  done: 'Завершено',
+  todo: tr('К выполнению'),
+  in_progress: tr('В работе'),
+  done: tr('Завершено'),
 };
 
 export function TaskForm({
@@ -60,7 +61,7 @@ export function TaskForm({
     e.preventDefault();
     setError('');
     if (!title.trim()) {
-      setError('Введите название задачи.');
+      setError(tr('Введите название задачи.'));
       return;
     }
     let dueAt: string | null;
@@ -73,8 +74,8 @@ export function TaskForm({
     } catch {
       setError(
         timeKind === 'ambiguous'
-          ? 'Укажите первое или второе вхождение времени при переводе часов.'
-          : 'Это время не существует при переводе часов. Выберите другое.',
+          ? tr('Укажите первое или второе вхождение времени при переводе часов.')
+          : tr('Это время не существует при переводе часов. Выберите другое.'),
       );
       return;
     }
@@ -99,7 +100,11 @@ export function TaskForm({
     }
   }
   return (
-    <Modal title={task ? 'Редактировать задачу' : 'Новая задача'} onClose={onClose} busy={busy}>
+    <Modal
+      title={task ? tr('Редактировать задачу') : tr('Новая задача')}
+      onClose={onClose}
+      busy={busy}
+    >
       {subjects.loading ? (
         <Loading />
       ) : subjects.error ? (
@@ -108,30 +113,30 @@ export function TaskForm({
         <form className="form" onSubmit={submit}>
           <fieldset disabled={busy}>
             <label>
-              Название
+              {tr('Название')}
               <input
                 required
                 autoFocus
                 maxLength={200}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Что нужно сделать?"
+                placeholder={tr('Что нужно сделать?')}
               />
             </label>
             <label>
-              Предмет <span className="optional">необязательно</span>
+              {tr('Предмет')} <span className="optional">{tr('необязательно')}</span>
               <select value={subject} onChange={(e) => setSubject(e.target.value)}>
-                <option value="">Без предмета</option>
+                <option value="">{tr('Без предмета')}</option>
                 {subjects.data?.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
-                    {s.archived_at ? ' (архив)' : ''}
+                    {s.archived_at ? tr(' (архив)') : ''}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              Описание <span className="optional">необязательно</span>
+              {tr('Описание')} <span className="optional">{tr('необязательно')}</span>
               <textarea
                 rows={3}
                 maxLength={10000}
@@ -140,7 +145,8 @@ export function TaskForm({
               />
             </label>
             <label>
-              Дедлайн <span className="optional">Europe/Bratislava · необязательно</span>
+              {tr('Дедлайн')}{' '}
+              <span className="optional">{tr('Europe/Bratislava · необязательно')}</span>
               <input
                 type="datetime-local"
                 min="2000-01-01T00:00"
@@ -154,25 +160,25 @@ export function TaskForm({
             </label>
             {timeKind === 'ambiguous' && (
               <label>
-                Время повторяется при переводе часов
+                {tr('Время повторяется при переводе часов')}
                 <select
                   value={occurrence}
                   onChange={(e) => setOccurrence(e.target.value as Disambiguation)}
                 >
-                  <option value="reject">Выберите вхождение</option>
-                  <option value="earlier">Первое (летнее время, UTC+02)</option>
-                  <option value="later">Второе (зимнее время, UTC+01)</option>
+                  <option value="reject">{tr('Выберите вхождение')}</option>
+                  <option value="earlier">{tr('Первое (летнее время, UTC+02)')}</option>
+                  <option value="later">{tr('Второе (зимнее время, UTC+01)')}</option>
                 </select>
               </label>
             )}
             {timeKind === 'nonexistent' && (
               <p className="field-error">
-                Этого местного времени не существует. Выберите время после перевода часов.
+                {tr('Этого местного времени не существует. Выберите время после перевода часов.')}
               </p>
             )}
             <div className="form-row">
               <label>
-                Приоритет
+                {tr('Приоритет')}
                 <select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
                   {Object.entries(priorities).map(([key, name]) => (
                     <option key={key} value={key}>
@@ -182,7 +188,7 @@ export function TaskForm({
                 </select>
               </label>
               <label>
-                Статус
+                {tr('Статус')}
                 <select value={status} onChange={(e) => setStatus(e.target.value as TaskStatus)}>
                   {Object.entries(statuses).map(([key, name]) => (
                     <option key={key} value={key}>
@@ -193,7 +199,7 @@ export function TaskForm({
               </label>
             </div>
             <label>
-              Оценка времени, мин. <span className="optional">введите вручную</span>
+              {tr('Оценка времени, мин.')} <span className="optional">{tr('введите вручную')}</span>
               <input
                 type="number"
                 min={1}
@@ -201,17 +207,17 @@ export function TaskForm({
                 step={1}
                 value={estimate}
                 onChange={(e) => setEstimate(e.target.value)}
-                placeholder="Например, 45"
+                placeholder={tr('Например, 45')}
               />
             </label>
           </fieldset>
           {error && <ErrorMessage message={error} />}
           <div className="modal-footer">
             <button className="btn" type="button" disabled={busy} onClick={onClose}>
-              Отмена
+              {tr('Отмена')}
             </button>
             <button className="btn primary" disabled={busy || timeKind === 'nonexistent'}>
-              {busy ? 'Сохраняем…' : task ? 'Сохранить' : 'Создать задачу'}
+              {busy ? tr('Сохраняем…') : task ? tr('Сохранить') : tr('Создать задачу')}
             </button>
           </div>
         </form>
@@ -242,15 +248,18 @@ export function DeleteTask({
     }
   }
   return (
-    <Modal title="Удалить задачу?" busy={busy} onClose={onClose}>
-      <p>«{task.title}» будет удалена. Это действие нельзя отменить.</p>
+    <Modal title={tr('Удалить задачу?')} busy={busy} onClose={onClose}>
+      <p>
+        «{task.title}
+        {tr('» будет удалена. Это действие нельзя отменить.')}
+      </p>
       {error && <ErrorMessage message={error} />}
       <div className="modal-footer">
         <button className="btn" disabled={busy} onClick={onClose}>
-          Отмена
+          {tr('Отмена')}
         </button>
         <button className="btn danger" disabled={busy} onClick={remove}>
-          {busy ? 'Удаляем…' : 'Удалить задачу'}
+          {busy ? tr('Удаляем…') : tr('Удалить задачу')}
         </button>
       </div>
     </Modal>
@@ -298,7 +307,7 @@ export function TaskList({
             <li className={`task-row ${task.status === 'done' ? 'completed' : ''}`} key={task.id}>
               <button
                 className="task-check"
-                aria-label={`${task.status === 'done' ? 'Вернуть в работу' : 'Выполнить'}: ${task.title}`}
+                aria-label={`${task.status === 'done' ? tr('Вернуть в работу') : tr('Выполнить')}: ${task.title}`}
                 disabled={pending.includes(task.id)}
                 onClick={() => void toggle(task)}
               >
@@ -315,15 +324,17 @@ export function TaskList({
                       {task.subject_name}
                     </Link>
                   ) : (
-                    <span>Без предмета</span>
+                    <span>{tr('Без предмета')}</span>
                   )}
                   {task.estimate_minutes && (
                     <span>
                       <Clock3 size={11} />
-                      {task.estimate_minutes} мин.
+                      {task.estimate_minutes} {tr('мин.')}
                     </span>
                   )}
-                  {task.status === 'in_progress' && <span className="working-tag">В работе</span>}
+                  {task.status === 'in_progress' && (
+                    <span className="working-tag">{tr('В работе')}</span>
+                  )}
                 </div>
                 {!compact && task.description && (
                   <p className="task-description">{task.description}</p>
@@ -344,16 +355,16 @@ export function TaskList({
               <div className="row-actions">
                 <button
                   className="icon-btn"
-                  aria-label={`Редактировать задачу ${task.title}`}
-                  title="Редактировать"
+                  aria-label={tr('Редактировать задачу {}', task.title)}
+                  title={tr('Редактировать')}
                   onClick={() => onEdit(task)}
                 >
                   <Pencil size={14} />
                 </button>
                 <button
                   className="icon-btn"
-                  aria-label={`Удалить задачу ${task.title}`}
-                  title="Удалить"
+                  aria-label={tr('Удалить задачу {}', task.title)}
+                  title={tr('Удалить')}
                   onClick={() => onDelete(task)}
                 >
                   <Trash2 size={14} />

@@ -1,3 +1,4 @@
+import { t as tr } from '../../i18n';
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -19,11 +20,14 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       },
     });
   } catch {
-    throw new ApiError('Нет связи с приложением. Проверьте, что сервер запущен.', 'network');
+    throw new ApiError(tr('Нет связи с приложением. Проверьте, что сервер запущен.'), 'network');
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw new ApiError(body?.error?.message || 'Не удалось выполнить действие.', body?.error?.code);
+    throw new ApiError(
+      body?.error?.message || tr('Не удалось выполнить действие.'),
+      body?.error?.code,
+    );
   }
   return response.status === 204 ? (undefined as T) : response.json();
 }

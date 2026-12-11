@@ -1,3 +1,5 @@
+import { Language } from '../components/Language';
+import { t as tr } from '../i18n';
 import { Backup } from '../features/Backup';
 import { Check, Monitor, Moon, Sun } from 'lucide-react';
 import { api, type Health } from '../lib/api/client';
@@ -10,18 +12,19 @@ export function SettingsPage({ theme, setTheme }: { theme: Theme; setTheme: (v: 
   const health = useLoad(() => api<Health>('/health'));
   return (
     <>
-      <div className="eyebrow">ПОД ТВОЙ РИТМ</div>
-      <h1>Настройки</h1>
-      <p className="page-subtitle">Пространство, в котором удобно учиться.</p>
+      <div className="eyebrow">{tr('ПОД ТВОЙ РИТМ')}</div>
+      <h1>{tr('Настройки')}</h1>
+      <p className="page-subtitle">{tr('Пространство, в котором удобно учиться.')}</p>
       <section className="panel">
-        <h2>Оформление</h2>
-        <p className="muted">По умолчанию StudyOS использует тему системы.</p>
+        <Language />
+        <h2>{tr('Оформление')}</h2>
+        <p className="muted">{tr('По умолчанию StudyOS использует тему системы.')}</p>
         <div className="theme-options">
           {(
             [
-              { value: 'system', title: 'Системная', icon: Monitor },
-              { value: 'light', title: 'Светлая', icon: Sun },
-              { value: 'dark', title: 'Тёмная', icon: Moon },
+              { value: 'system', title: tr('Системная'), icon: Monitor },
+              { value: 'light', title: tr('Светлая'), icon: Sun },
+              { value: 'dark', title: tr('Тёмная'), icon: Moon },
             ] as const
           ).map(({ value, title, icon: Icon }) => (
             <button
@@ -39,9 +42,9 @@ export function SettingsPage({ theme, setTheme }: { theme: Theme; setTheme: (v: 
       </section>
       <section className="panel">
         <div className="section-heading">
-          <h2>Локальное приложение</h2>
+          <h2>{tr('Локальное приложение')}</h2>
           <button className="btn subtle" onClick={health.reload}>
-            Проверить
+            {tr('Проверить')}
           </button>
         </div>
         {health.loading ? (
@@ -50,13 +53,13 @@ export function SettingsPage({ theme, setTheme }: { theme: Theme; setTheme: (v: 
           <ErrorMessage message={health.error} />
         ) : (
           <dl className="details-list">
-            <dt>База данных</dt>
-            <dd>Доступна</dd>
-            <dt>Папка данных</dt>
+            <dt>{tr('База данных')}</dt>
+            <dd>{tr('Доступна')}</dd>
+            <dt>{tr('Папка данных')}</dt>
             <dd className="data-path">{health.data?.data_dir}</dd>
-            <dt>Часовой пояс</dt>
+            <dt>{tr('Часовой пояс')}</dt>
             <dd>{health.data?.timezone}</dd>
-            <dt>Версия</dt>
+            <dt>{tr('Версия')}</dt>
             <dd>{health.data?.version}</dd>
           </dl>
         )}

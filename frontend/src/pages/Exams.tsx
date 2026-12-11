@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api/client';
@@ -63,9 +64,9 @@ export function Exams() {
   const start = (id: string, data = {}) => action('/quizzes/' + id + '/attempts', data);
   return (
     <div className="practice">
-      <div className="eyebrow">ПРОВЕРКА ЗНАНИЙ</div>
+      <div className="eyebrow">{tr('ПРОВЕРКА ЗНАНИЙ')}</div>
       <div className="section-heading">
-        <h1>Экзамены</h1>
+        <h1>{tr('Экзамены')}</h1>
         {key && (
           <button
             className="btn"
@@ -74,7 +75,7 @@ export function Exams() {
               setError('');
             }}
           >
-            Все тесты
+            {tr('Все тесты')}
           </button>
         )}
       </div>
@@ -85,8 +86,10 @@ export function Exams() {
         <>
           <Generator done={sets.reload} />
           <section className="panel">
-            <h2>Мои тесты</h2>
-            {sets.data?.length === 0 && <p className="muted">Здесь появятся тесты по лекциям.</p>}
+            <h2>{tr('Мои тесты')}</h2>
+            {sets.data?.length === 0 && (
+              <p className="muted">{tr('Здесь появятся тесты по лекциям.')}</p>
+            )}
             {sets.data?.map((q) => (
               <div className="study-item" key={q.id}>
                 <div>
@@ -96,24 +99,26 @@ export function Exams() {
                   </p>
                 </div>
                 <button disabled={busy} className="btn" onClick={() => start(q.id)}>
-                  Начать
+                  {tr('Начать')}
                 </button>
               </div>
             ))}
           </section>
           <section className="panel">
-            <h2>История попыток</h2>
+            <h2>{tr('История попыток')}</h2>
             {!attempts.data?.length && (
-              <p className="muted">Результаты сохраняются на этом устройстве.</p>
+              <p className="muted">{tr('Результаты сохраняются на этом устройстве.')}</p>
             )}
             {attempts.data?.map((a) => (
               <div className="study-item" key={a.id}>
                 <div>
                   {a.title} · {kinds[a.kind]}
-                  <p className="muted">{a.submitted_at ? date(a.submitted_at) : 'Не завершено'}</p>
+                  <p className="muted">
+                    {a.submitted_at ? date(a.submitted_at) : tr('Не завершено')}
+                  </p>
                 </div>
                 <button className="btn" onClick={() => setParams({ attempt: a.id })}>
-                  {a.submitted_at ? a.score + '% · Разбор' : 'Открыть'}
+                  {a.submitted_at ? a.score + tr('% · Разбор') : tr('Открыть')}
                 </button>
               </div>
             ))}
@@ -123,7 +128,7 @@ export function Exams() {
         attempts.loading ? (
           <Loading />
         ) : (
-          <p>Попытка не найдена.</p>
+          <p>{tr('Попытка не найдена.')}</p>
         )
       ) : !current.submitted_at ? (
         <Paper
@@ -138,10 +143,12 @@ export function Exams() {
             <div className="eyebrow">
               {current.title} · {date(current.submitted_at)}
             </div>
-            <h2>Результат · {current.score}%</h2>
+            <h2>
+              {tr('Результат ·')} {current.score}%
+            </h2>
             <div className="practice-row">
               <button className="btn" disabled={busy} onClick={() => start(current.quiz_id)}>
-                Повторить тест
+                {tr('Повторить тест')}
               </button>
               {current.score !== 100 && (
                 <button
@@ -149,7 +156,7 @@ export function Exams() {
                   disabled={busy}
                   onClick={() => start(current.quiz_id, { retry: current.id })}
                 >
-                  Повторить ошибки
+                  {tr('Повторить ошибки')}
                 </button>
               )}
             </div>
@@ -161,14 +168,22 @@ export function Exams() {
               </div>
               <h2>{r.question}</h2>
               <p>
-                Ваш ответ ·{' '}
+                {tr('Ваш ответ ·')}{' '}
                 {typeof r.answer === 'string'
                   ? r.answer
                   : r.answer.map((n) => r.options[n]).join(', ')}
               </p>
-              {!!r.correct.length && <p>Верно · {r.correct.map((n) => r.options[n]).join(', ')}</p>}
+              {!!r.correct.length && (
+                <p>
+                  {tr('Верно ·')} {r.correct.map((n) => r.options[n]).join(', ')}
+                </p>
+              )}
               <p>{r.feedback}</p>
-              {!!r.missing.length && <p>Повторить · {r.missing.join(', ')}</p>}
+              {!!r.missing.length && (
+                <p>
+                  {tr('Повторить ·')} {r.missing.join(', ')}
+                </p>
+              )}
               <p lang="sk">
                 <b>Vzorová odpoveď</b> · {r.sample_sk}
               </p>
@@ -176,7 +191,9 @@ export function Exams() {
               <Source id={current.document_id} page={r.page} />
               {r.ai_score !== null && (
                 <>
-                  <p>Критерии · {r.rubric}</p>
+                  <p>
+                    {tr('Критерии ·')} {r.rubric}
+                  </p>
                   <form
                     className="practice-row"
                     onSubmit={(e) => {
@@ -192,7 +209,7 @@ export function Exams() {
                     }}
                   >
                     <label>
-                      Совет AI · {r.ai_score}% {r.manual ? ' · Оценка изменена' : ''}{' '}
+                      {tr('Совет AI ·')} {r.ai_score}% {r.manual ? tr(' · Оценка изменена') : ''}{' '}
                       <input
                         name="score"
                         type="number"
@@ -203,7 +220,7 @@ export function Exams() {
                       />
                     </label>
                     <button className="btn" disabled={busy}>
-                      Изменить оценку
+                      {tr('Изменить оценку')}
                     </button>
                   </form>
                 </>
@@ -214,7 +231,7 @@ export function Exams() {
                   disabled={busy}
                   onClick={() => start(current.quiz_id, { indices: [r.index] })}
                 >
-                  Повторить этот вопрос
+                  {tr('Повторить этот вопрос')}
                 </button>
               )}
             </section>
@@ -256,7 +273,7 @@ function Paper({ a, busy, submit }: { a: Attempt; busy: boolean; submit: (v: Ans
               </legend>
               {typeof v === 'string' ? (
                 <textarea
-                  aria-label={'Ответ ' + (i + 1)}
+                  aria-label={tr('Ответ ') + (i + 1)}
                   required
                   maxLength={4000}
                   rows={4}
@@ -289,7 +306,7 @@ function Paper({ a, busy, submit }: { a: Attempt; busy: boolean; submit: (v: Ans
         );
       })}
       <button className="btn primary" disabled={busy || count !== answers.length}>
-        {busy ? 'Проверяем…' : 'Проверить ответы'}
+        {busy ? tr('Проверяем…') : tr('Проверить ответы')}
       </button>
     </form>
   );

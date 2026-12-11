@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { api } from '../lib/api/client';
@@ -21,12 +22,14 @@ export function PDFLibrary() {
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">ЛЕКЦИИ ПОД РУКОЙ</div>
+          <div className="eyebrow">{tr('ЛЕКЦИИ ПОД РУКОЙ')}</div>
           <h1>PDF Library</h1>
-          <p className="page-subtitle">Выбери предмет, загрузи PDF и открой лекцию для чтения.</p>
+          <p className="page-subtitle">
+            {tr('Выбери предмет, загрузи PDF и открой лекцию для чтения.')}
+          </p>
         </div>
         <button className="btn" onClick={() => setCreating(true)}>
-          <Plus size={17} /> Добавить предмет
+          <Plus size={17} /> {tr('Добавить предмет')}
         </button>
       </div>
       {subjects.loading ? (
@@ -37,20 +40,22 @@ export function PDFLibrary() {
         <>
           <div className="toolbar">
             <label>
-              Предмет для загрузки и просмотра{' '}
+              {tr('Предмет для загрузки и просмотра')}{' '}
               <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
-                <option value="">Все предметы — выбери предмет для загрузки</option>
+                <option value="">{tr('Все предметы — выбери предмет для загрузки')}</option>
                 {subjects.data?.map((subject) => (
                   <option key={subject.id} value={subject.id}>
                     {subject.name}
-                    {subject.archived_at ? ' (архив)' : ''}
+                    {subject.archived_at ? tr(' (архив)') : ''}
                   </option>
                 ))}
               </select>
             </label>
           </div>
           {!subjects.data?.length && (
-            <p className="notice">Сначала добавь предмет кнопкой «Добавить предмет» выше.</p>
+            <p className="notice">
+              {tr('Сначала добавь предмет кнопкой «Добавить предмет» выше.')}
+            </p>
           )}
           <Library subjectId={subjectId || undefined} subjects={subjects.data} />
         </>
