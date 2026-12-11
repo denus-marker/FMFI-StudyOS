@@ -19,7 +19,7 @@
     "pdfjs-dist": "^6.4.299",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "react-markdown": "^11.0.0",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.9.0"
   },
   "devDependencies": {
