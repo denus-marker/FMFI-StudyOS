@@ -18,7 +18,7 @@ def health(request: Request, db: DB):
     return {
         "status": "ok",
         "database": "ok",
-        "version": "0.1.0",
+        "version": "1.0.0",
         "data_dir": str(request.app.state.settings.resolved_data_dir),
         "timezone": "Europe/Bratislava",
         "offline_mode": True,

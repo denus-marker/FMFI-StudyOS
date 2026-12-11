@@ -183,6 +183,7 @@ export function Generator({ cards = false, done }: { cards?: boolean; done: () =
             setJob(id);
           }}
           onComplete={() => {
+            setBusy(false);
             setJob('');
             done();
           }}

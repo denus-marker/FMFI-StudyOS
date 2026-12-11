@@ -25,3 +25,17 @@ React and TypeScript provide the interface. FastAPI serves the production build 
 ```
 
 Tests use temporary data and a simulated Ollama server. To exercise the real tutor with installed models, run `RUN_OLLAMA_INTEGRATION=1 .venv/bin/python -m pytest backend/tests/test_ollama_live.py`.
+
+## Backups and exports
+
+In Settings, download a ZIP containing the SQLite snapshot, saved settings, original PDFs and SHA-256 manifest. The archive is unencrypted. Keep a copy outside the data folder. Model weights, environment variables and earlier backups are excluded.
+
+To restore, close other StudyOS tabs and wait for active jobs. Choose your own ZIP from the same schema version, verify the preview and confirm replacement. The 2 GiB limit applies to both the ZIP and its unpacked contents. Checksums detect corruption but do not authenticate the sender. A restore or reset first saves a recovery ZIP under `backups/`. Reset leaves those copies in place.
+
+Separate exports are available for flashcards (CSV), notes (Markdown) and exams with answer keys (JSON).
+
+## Review rules
+
+New cards return in 1, 3, 7 or 14 days for Again, Hard, Good or Easy. Later reviews use 1 day, 1.2× (minimum 2), 2× (minimum 3) or 2.5× (minimum 7), rounded to the nearest day. Deadlines follow Bratislava local time.
+
+Exams use 5, 10 or 15 questions. Choose up to 30 pages with extractable text. Long pages are shortened to fit the local model. Choice questions require the exact set of correct answers. Written responses use a rubric and can be rescored manually. The dashboard counts explicitly studied pages, submitted scores and recorded reviews.

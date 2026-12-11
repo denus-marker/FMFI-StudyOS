@@ -65,6 +65,9 @@ async def worker(app):
     from app.services.ai.tutor import execute
 
     while True:
+        if getattr(app.state, "maintenance", False):
+            await asyncio.sleep(0.3)
+            continue
         with Session(app.state.engine) as db:
             job = db.scalar(select(Job).where(Job.status == "queued").order_by(Job.created_at))
             if job:

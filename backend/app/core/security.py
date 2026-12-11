@@ -26,7 +26,20 @@ class LocalOriginMiddleware(BaseHTTPMiddleware):
                 return error_response(
                     403, "csrf_required", "Отсутствует заголовок локального клиента."
                 )
-        response = await call_next(request)
+        # A restore requires an idle workspace. Exclude overlapping API writes and reads.
+        state = request.app.state
+        exclusive = request.url.path.startswith("/api/v1/backup/")
+        active = getattr(state, "active_requests", 0)
+        if getattr(state, "maintenance", False) or (exclusive and active):
+            return error_response(409, "busy", "Дождитесь завершения других операций.")
+        state.active_requests = active + 1
+        state.maintenance = exclusive
+        try:
+            response = await call_next(request)
+        finally:
+            state.active_requests -= 1
+            if exclusive:
+                state.maintenance = False
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "same-origin"
         response.headers["X-Frame-Options"] = "DENY"

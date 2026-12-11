@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.ai import router as ai_router
+from app.api.v1.backup import router as backup_router
 from app.api.v1.cards import router as cards_router
 from app.api.v1.documents import router as documents_router
 from app.api.v1.exams import router as exams_router
@@ -50,7 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="FMFI StudyOS",
-        version="0.1.0",
+        version="1.0.0",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
@@ -75,6 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(documents_router, prefix="/api/v1")
     app.include_router(cards_router, prefix="/api/v1")
+    app.include_router(backup_router, prefix="/api/v1")
     app.include_router(ai_router, prefix="/api/v1")
     app.include_router(exams_router, prefix="/api/v1")
 

@@ -1,3 +1,4 @@
+import { Backup } from '../features/Backup';
 import { Check, Monitor, Moon, Sun } from 'lucide-react';
 import { api, type Health } from '../lib/api/client';
 import { useLoad } from '../lib/useLoad';
@@ -56,11 +57,12 @@ export function SettingsPage({ theme, setTheme }: { theme: Theme; setTheme: (v: 
             <dt>Часовой пояс</dt>
             <dd>{health.data?.timezone}</dd>
             <dt>Версия</dt>
-            <dd>{health.data?.version} · M0–M3</dd>
+            <dd>{health.data?.version}</dd>
           </dl>
         )}
       </section>
       <AISettingsPanel />
+      <Backup />
     </>
   );
 }
