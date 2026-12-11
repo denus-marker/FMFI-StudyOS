@@ -1,0 +1,1 @@
+Write distinct flashcards in the requested language using only the supplied numbered pages. Each front asks one specific recall question. Each back gives its short, self-contained answer. Include a physical page number and an exact contiguous quote of at least 8 characters from that page for each item.

@@ -1,0 +1,35 @@
+from datetime import datetime, timedelta
+
+import pytest
+from test_practice import Teacher, generate
+
+from app.services.cards import schedule
+
+
+@pytest.mark.parametrize(
+    "rating,first,later", [("Again", 1, 1), ("Hard", 3, 4), ("Good", 7, 6), ("Easy", 14, 8)]
+)
+def test_schedule(rating, first, later):
+    now = datetime.fromisoformat("2026-03-28T12:00:00+00:00")
+    assert schedule(now, 0, rating)[0] == first
+    assert schedule(now, 3, rating)[0] == later
+    assert schedule(now, 0, "Again")[1] - now == timedelta(hours=23)
+    fall = datetime.fromisoformat("2026-10-24T12:00:00+00:00")
+    assert schedule(fall, 0, "Again")[1] - fall == timedelta(hours=25)
+
+
+def test_cards(client):
+    client.app.state.ai_provider_factory = Teacher
+    assert generate(client, "cards")["result_json"]["count"] == 5
+    url = "/api/v1/flashcards"
+    original = client.get(url + "/due").json()[0]
+    body = dict(subject_id=original["subject_id"], front="What?", back="Answer", tags=["tag"])
+    c = client.post(url, json=body).json()
+    path = url + "/" + c["id"]
+    assert client.put(path, json={**body, "back": "Edited"}).json()["back"] == "Edited"
+    assert client.post(path + "/reviews", json={"rating": "Again"}).json()["interval"] == 1
+    assert client.post(path + "/reviews", json={"rating": "Again"}).status_code == 409
+    assert len(client.get(path + "/reviews").json()) == 1
+    assert client.get("/api/v1/stats/study").json()["due"] == 5
+    assert client.delete(path).status_code == 409
+    assert client.delete(path + "?confirm=true").status_code == 204

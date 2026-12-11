@@ -1,0 +1,194 @@
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { JobStatus, type AISettings } from './ai';
+import type { Doc } from './library';
+import { api } from '../lib/api/client';
+import { useLoad } from '../lib/useLoad';
+import { ErrorMessage, Loading } from '../components/Feedback';
+
+export const kinds: Record<string, string> = {
+  single_choice: 'Один вариант',
+  multiple_choice: 'Несколько вариантов',
+  short_answer: 'Краткий ответ',
+  open_answer: 'Развёрнутый ответ',
+};
+export const date = (value: string) =>
+  new Date(value).toLocaleString('ru-RU', {
+    timeZone: 'Europe/Bratislava',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+export function Source({ id, page }: { id: string | null; page: number | null }) {
+  return id && page ? (
+    <Link className="source-link" to={'/documents/' + id + '?page=' + page}>
+      Открыть страницу {page} ↗
+    </Link>
+  ) : page ? (
+    <span className="muted">Источник удалён</span>
+  ) : null;
+}
+export function Generator({ cards = false, done }: { cards?: boolean; done: () => void }) {
+  const [search] = useSearchParams();
+  const docs = useLoad(() => api<Doc[]>('/documents'));
+  const prefs = useLoad(() => api<AISettings>('/ai/settings'));
+  const [selected, setSelected] = useState(search.get('document') || '');
+  const [page, setPage] = useState(Number(search.get('page')) || 1);
+  const [end, setEnd] = useState(page);
+  const [job, setJob] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const ready = docs.data?.filter((d) => ['ready', 'partial'].includes(d.status)) || [];
+  const doc = ready.find((d) => d.id === selected) || ready[0];
+  if (docs.loading || prefs.loading) return <Loading />;
+  if (docs.error) return <ErrorMessage message={docs.error} retry={docs.reload} />;
+  if (!doc)
+    return (
+      <p className="panel">
+        Для генерации <Link to="/library">добавьте PDF</Link> с текстом.
+      </p>
+    );
+  return (
+    <section className="panel practice">
+      <h2>{cards ? 'Карточки из PDF' : 'Новый тест'}</h2>
+      <form
+        className="form"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const data = Object.fromEntries(new FormData(e.currentTarget));
+          setError('');
+          setBusy(true);
+          setJob('');
+          try {
+            const result = await api<{ job_id: string }>(
+              cards ? '/flashcards/generate' : '/quizzes/generate',
+              {
+                method: 'POST',
+                body: JSON.stringify({
+                  ...data,
+                  count: Number(data.count),
+                  document_id: doc.id,
+                  page_from: page,
+                  page_to: end,
+                }),
+              },
+            );
+            setJob(result.job_id);
+          } catch (e) {
+            setError((e as Error).message);
+            setBusy(false);
+          }
+        }}
+      >
+        <label>
+          Лекция
+          <select
+            value={doc.id}
+            onChange={(e) => {
+              setSelected(e.target.value);
+              setPage(1);
+              setEnd(1);
+            }}
+          >
+            {ready.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.filename_original} · {d.pages_count} стр.
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="practice-grid">
+          <label>
+            Со страницы
+            <input
+              type="number"
+              required
+              min={1}
+              max={doc.pages_count}
+              value={page || ''}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                setPage(n);
+                setEnd(Math.min(n + 29, Math.max(end, n)));
+              }}
+            />
+          </label>
+          <label>
+            По страницу
+            <input
+              type="number"
+              required
+              min={page}
+              max={Math.min(doc.pages_count, page + 29)}
+              value={end || ''}
+              onChange={(e) => setEnd(Number(e.target.value))}
+            />
+          </label>
+          <label>
+            Количество
+            <select name="count">
+              {[5, 10, 15].map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Язык
+            <select name="language" defaultValue={prefs.data?.language || 'sk'}>
+              {['sk', 'uk', 'en', 'ru'].map((l) => (
+                <option key={l} value={l}>
+                  {l.toUpperCase()}
+                </option>
+              ))}
+            </select>
+          </label>
+          {!cards && (
+            <>
+              <label>
+                Тип вопросов
+                <select name="kind">
+                  {Object.entries(kinds).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Сложность
+                <select name="difficulty" defaultValue="medium">
+                  <option value="easy">Легко</option>
+                  <option value="medium">Средне</option>
+                  <option value="hard">Сложно</option>
+                </select>
+              </label>
+            </>
+          )}
+        </div>
+        <div className="practice-row">
+          <button className="btn primary" disabled={busy}>
+            Создать из PDF
+          </button>
+          <small className="muted">
+            Локальная модель · до 30 страниц за раз. Длинные страницы сокращаются.
+          </small>
+        </div>
+      </form>
+      {error && <ErrorMessage message={error} />}
+      {job && (
+        <JobStatus
+          key={job}
+          id={job}
+          onRetry={(id) => {
+            setBusy(true);
+            setJob(id);
+          }}
+          onComplete={() => {
+            setJob('');
+            done();
+          }}
+          onSettled={() => setBusy(false)}
+        />
+      )}
+    </section>
+  );
+}

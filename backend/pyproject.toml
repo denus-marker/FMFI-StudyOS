@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fmfi-studyos"
+version = "0.1.0"
+description = "Local study workspace for FMFI"
+requires-python = ">=3.12"
+dependencies = [
+  "httpx>=0.28,<1",
+  "numpy>=2.2,<3",
+  "langdetect==1.0.9",
+  "pypdf>=6,<7",
+  "pypdfium2>=5,<6",
+  "python-multipart>=0.0.32",
+  "pillow>=12",
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.34,<1",
+  "sqlalchemy>=2.0.40,<2.1",
+  "alembic>=1.15,<2",
+  "pydantic-settings>=2.8,<3",
+]
+
+[project.optional-dependencies]
+dev = ["reportlab>=4", "httpx>=0.28,<1", "pytest>=8.3,<10", "ruff>=0.11,<1"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.setuptools.package-data]
+app = ["prompts/*.md"]
