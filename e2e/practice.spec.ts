@@ -75,3 +75,20 @@ test('language preference persists without changing study language', async ({ pa
   await expect(page.getByRole('heading', { name: 'Flashcards', exact: true })).toBeVisible();
   expect((await (await request.get('/api/v1/ai/settings')).json()).language).toBe(before.language);
 });
+
+test('study timer survives navigation and records a completed session', async ({
+  page,
+  request,
+}) => {
+  await request.patch('/api/v1/settings', { headers, data: { onboarding_completed: true } });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Начать таймер' }).click();
+  await page.getByRole('link', { name: 'Статистика', exact: true }).click();
+  await page.getByRole('button', { name: /Стоп ·/ }).click();
+  await expect(page.getByRole('button', { name: 'Начать таймер' })).toBeVisible();
+  await expect
+    .poll(async () => (await (await request.get('/api/v1/stats/focus')).json()).seconds)
+    .toBeGreaterThan(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Время занятий' })).toBeVisible();
+});

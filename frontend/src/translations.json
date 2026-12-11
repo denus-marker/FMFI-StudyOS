@@ -446,5 +446,11 @@
   "Индекс лекции:": ["Lecture index ·", "Індекс лекції ·", "Index prednášky ·"],
   "фрагментов с embeddings. Неизменившиеся фрагменты используются повторно.": ["chunks embedded. Unchanged chunks are reused.", "фрагментів із векторами. Незмінені фрагменти збережено.", "častí s vektormi. Nezmenené časti sa použijú znova."],
   "Индексировать лекцию": ["Index lecture", "Індексувати лекцію", "Indexovať prednášku"],
-  "Пересоздать embeddings": ["Rebuild embeddings", "Оновити вектори", "Prepočítať vektory"]
+  "Пересоздать embeddings": ["Rebuild embeddings", "Оновити вектори", "Prepočítať vektory"],
+  "Статистика": ["Insights", "Статистика", "Štatistiky"],
+  "Время занятий": ["Study time", "Час навчання", "Čas štúdia"],
+  "Начать таймер": ["Start timer", "Запустити таймер", "Spustiť časovač"],
+  "Стоп": ["Stop", "Стоп", "Zastaviť"],
+  "Учитываются только завершённые сеансы таймера в меню.": ["Use the timer in the menu. Only finished sessions count.", "Використовуй таймер у меню. Зараховуються лише завершені сеанси.", "Použi časovač v ponuke. Počítajú sa len ukončené relácie."],
+  "Вопросов с ответом": ["Questions answered", "Відповідей на питання", "Zodpovedané otázky"]
 }

@@ -122,6 +122,12 @@ def inspect_db(db, live, sums):
         parsed = json.loads(value)
         if key == "ai":
             AISettingsUpdate.model_validate(parsed)
+        elif key == "focus":
+            check(isinstance(parsed, dict) and isinstance(parsed.get("seconds"), int))
+            check(isinstance(parsed.get("recent"), list) and len(parsed["recent"]) <= 30)
+            for entry in parsed["recent"]:
+                check(isinstance(entry, dict) and isinstance(entry.get("id"), str))
+                check(isinstance(entry.get("seconds"), int) and isinstance(entry.get("ended"), str))
         elif key == "onboarding":
             check(isinstance(parsed, dict) and isinstance(parsed.get("completed"), bool))
         else:

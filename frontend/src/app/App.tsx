@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   ClipboardCheck,
+  ChartColumn,
   Layers,
   CalendarDays,
   GraduationCap,
@@ -29,6 +30,7 @@ import { Dashboard } from '../pages/Dashboard';
 import { useTheme } from './theme';
 import { useMediaQuery } from '../lib/useMediaQuery';
 
+import { Insights, FocusTimer } from '../pages/Insights';
 import { Cards } from '../pages/Cards';
 import { Exams } from '../pages/Exams';
 import '../practice.css';
@@ -39,6 +41,7 @@ const nav = [
   { to: '/tutor', label: 'AI Tutor', icon: MessageCircle },
   { to: '/quizzes', label: tr('Экзамены'), icon: ClipboardCheck },
   { to: '/flashcards', label: tr('Карточки'), icon: Layers },
+  { to: '/insights', label: tr('Статистика'), icon: ChartColumn },
   { to: '/planner', label: tr('Планировщик'), icon: CalendarDays },
 ];
 
@@ -117,6 +120,7 @@ export default function App() {
           ))}
         </nav>
         <div className="sidebar-bottom">
+          <FocusTimer />
           <NavLink to="/settings" className="settings-link" onClick={() => setMenuOpen(false)}>
             <Settings size={19} />
             {tr('Настройки')}
@@ -137,6 +141,7 @@ export default function App() {
           <Route path="/documents/:id" element={<Reader />} />
           <Route path="/quizzes" element={<Exams />} />
           <Route path="/flashcards" element={<Cards />} />
+          <Route path="/insights" element={<Insights />} />
           <Route path="/planner" element={<Planner />} />
           <Route path="/settings" element={<SettingsPage theme={theme} setTheme={setTheme} />} />
           <Route

@@ -28,9 +28,21 @@ export function Source({ id, page }: { id: string | null; page: number | null })
     <span className="muted">{tr('Источник удалён')}</span>
   ) : null;
 }
-export function Generator({ cards = false, done }: { cards?: boolean; done: () => void }) {
+export function Generator({
+  cards = false,
+  done,
+  subject,
+}: {
+  cards?: boolean;
+  subject?: string;
+  done: () => void;
+}) {
   const [search] = useSearchParams();
-  const docs = useLoad(() => api<Doc[]>('/documents'));
+  const scope = subject ?? search.get('subject');
+  const docs = useLoad(
+    () => api<Doc[]>('/documents' + (scope ? '?subject_id=' + encodeURIComponent(scope) : '')),
+    [scope],
+  );
   const prefs = useLoad(() => api<AISettings>('/ai/settings'));
   const [selected, setSelected] = useState(search.get('document') || '');
   const [page, setPage] = useState(Number(search.get('page')) || 1);

@@ -1,6 +1,6 @@
 import { t as tr } from '../i18n';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api/client';
 import { useMinuteTick } from '../lib/useMinuteTick';
 import { useLoad } from '../lib/useLoad';
@@ -141,7 +141,8 @@ function Editor({
 
 export function Cards() {
   const tick = useMinuteTick();
-  const [subject, filter] = useState('');
+  const [params] = useSearchParams();
+  const [subject, filter] = useState(params.get('subject') || '');
   const [edit, setEdit] = useState<Partial<Card> | null>(null);
   const [shown, show] = useState('');
   const [history, setHistory] = useState('');
@@ -270,9 +271,9 @@ export function Cards() {
         <p className="panel">{tr('Сейчас нет карточек к повторению.')}</p>
       )}
       <Generator
+        subject={subject}
         cards
         done={() => {
-          filter('');
           reload();
           setMessage(tr('Карточки добавлены.'));
         }}

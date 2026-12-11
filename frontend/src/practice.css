@@ -118,3 +118,17 @@
 .practice .form label {
   min-width: 0;
 }
+.focus-control {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.focus-control .btn {
+  padding: 10px 6px;
+}
+.practice .study-item > div {
+  min-width: 0;
+}
+.practice input[type='file'] {
+  max-width: 100%;
+}

@@ -10,6 +10,7 @@ type Quiz = {
   id: string;
   title: string;
   kind: string;
+  subject_id: string;
   document_id: string | null;
   count: number;
   language: string;
@@ -42,6 +43,8 @@ type Attempt = Quiz & {
 export function Exams() {
   const [params, setParams] = useSearchParams();
   const key = params.get('attempt');
+  const scope = params.get('subject');
+  const visible = (item: Quiz) => !scope || item.subject_id === scope;
   const sets = useLoad(() => api<Quiz[]>('/quizzes'), [key]);
   const attempts = useLoad(() => api<Attempt[]>('/attempts'), [key]);
   const [error, setError] = useState('');
@@ -67,7 +70,7 @@ export function Exams() {
       <div className="eyebrow">{tr('ПРОВЕРКА ЗНАНИЙ')}</div>
       <div className="section-heading">
         <h1>{tr('Экзамены')}</h1>
-        {key && (
+        {(key || scope) && (
           <button
             className="btn"
             onClick={() => {
@@ -87,15 +90,21 @@ export function Exams() {
           <Generator done={sets.reload} />
           <section className="panel">
             <h2>{tr('Мои тесты')}</h2>
-            {sets.data?.length === 0 && (
+            {sets.data?.filter(visible).length === 0 && (
               <p className="muted">{tr('Здесь появятся тесты по лекциям.')}</p>
             )}
-            {sets.data?.map((q) => (
+            {sets.data?.filter(visible).map((q) => (
               <div className="study-item" key={q.id}>
                 <div>
                   <strong>{q.title}</strong>
                   <p className="muted">
-                    {kinds[q.kind]} · {q.count} · {q.difficulty} · {q.language.toUpperCase()}
+                    {kinds[q.kind]} · {q.count} ·{' '}
+                    {q.difficulty === 'easy'
+                      ? tr('Легко')
+                      : q.difficulty === 'medium'
+                        ? tr('Средне')
+                        : tr('Сложно')}{' '}
+                    · {q.language.toUpperCase()}
                   </p>
                 </div>
                 <button disabled={busy} className="btn" onClick={() => start(q.id)}>
@@ -106,10 +115,10 @@ export function Exams() {
           </section>
           <section className="panel">
             <h2>{tr('История попыток')}</h2>
-            {!attempts.data?.length && (
+            {!attempts.data?.filter(visible).length && (
               <p className="muted">{tr('Результаты сохраняются на этом устройстве.')}</p>
             )}
-            {attempts.data?.map((a) => (
+            {attempts.data?.filter(visible).map((a) => (
               <div className="study-item" key={a.id}>
                 <div>
                   {a.title} · {kinds[a.kind]}

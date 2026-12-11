@@ -39,3 +39,5 @@ Separate exports are available for flashcards (CSV), notes (Markdown) and exams 
 New cards return in 1, 3, 7 or 14 days for Again, Hard, Good or Easy. Later reviews use 1 day, 1.2× (minimum 2), 2× (minimum 3) or 2.5× (minimum 7), rounded to the nearest day. Deadlines follow Bratislava local time.
 
 Exams use 5, 10 or 15 questions. Choose up to 30 pages with extractable text. Long pages are shortened to fit the local model. Choice questions require the exact set of correct answers. Written responses use a rubric and can be rescored manually. The dashboard counts explicitly studied pages, submitted scores and recorded reviews.
+
+Start the study timer from the menu and stop it before reloading or closing the app. Insights shows total recorded time, the last 30 sessions, answered questions and topics to revisit. A successful retry clears the previous mistake for that question.

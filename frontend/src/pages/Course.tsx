@@ -119,6 +119,14 @@ export function Course() {
           <strong>{subject.task_count - subject.pending_tasks}</strong> {tr('завершено')}
         </span>
       </div>
+      <div className="toolbar">
+        <Link className="btn" to={'/quizzes?subject=' + subject.id}>
+          {tr('Экзамены')}
+        </Link>
+        <Link className="btn" to={'/flashcards?subject=' + subject.id}>
+          {tr('Карточки')}
+        </Link>
+      </div>
       <Library subjectId={subject.id} />
       <section className="panel task-panel">
         <div className="section-heading">

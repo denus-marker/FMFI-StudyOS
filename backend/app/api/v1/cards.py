@@ -2,13 +2,13 @@ from uuid import UUID
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select, text, update
 
 from app.api.v1.exams import require
 from app.api.v1.system import DB
 from app.core.errors import fail
 from app.db.base import utcnow
-from app.models import Document, DocumentPage, Subject
+from app.models import Document, DocumentPage, Setting, Subject
 from app.models.cards import Card, Review
 from app.models.practice import Attempt, Quiz
 from app.services.cards import Rating, schedule
@@ -121,6 +121,8 @@ def stats(db: DB):
 
     weak = {}
     scores = []
+    answered = 0
+    seen = set()
     attempts = db.execute(
         select(Attempt, Quiz)
         .join(Quiz)
@@ -137,6 +139,11 @@ def stats(db: DB):
             }
         )
         for row in a.results:
+            answered += 1
+            identity = q.id, row["index"]
+            if identity in seen:
+                continue
+            seen.add(identity)
             if row["score"] < 100:
                 weak.setdefault(
                     (q.id, row["index"]),
@@ -161,6 +168,32 @@ def stats(db: DB):
         studied=total(DocumentPage.studied_at),
         due=total(Card.id, Card.next_due_at <= utcnow()),
         reviews=total(Review.id),
+        answered=answered,
         scores=scores[:10],
         weak=list(weak.values())[:20],
     )
+
+
+class FocusSession(BaseModel):
+    id: UUID
+    seconds: int = Field(strict=True, ge=1, le=31536000)
+
+
+@router.get("/stats/focus")
+def focus_log(db: DB):
+    log = db.get(Setting, "focus")
+    return log.value_json if log else {"seconds": 0, "recent": []}
+
+
+@router.post("/stats/focus")
+def finish_session(body: FocusSession, db: DB):
+    # Serialize read/modify/write across tabs. Retries reuse a browser-generated session ID.
+    db.execute(text("BEGIN IMMEDIATE"))
+    log = focus_log(db)
+    if any(entry["id"] == str(body.id) for entry in log["recent"]):
+        return log
+    entry = {**body.model_dump(mode="json"), "ended": utcnow().isoformat()}
+    data = dict(seconds=log["seconds"] + body.seconds, recent=[entry, *log["recent"][:29]])
+    db.merge(Setting(key="focus", value_json=data))
+    db.commit()
+    return data

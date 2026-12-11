@@ -7,20 +7,21 @@ import { ErrorMessage } from '../components/Feedback';
 type Stats = {
   documents: number;
   pages: number;
+  answered: number;
   studied: number;
   reviews: number;
   due: number;
   scores: { id: string; title: string; score: number; date: string }[];
   weak: { label: string; document_id: string | null; page: number | null; attempt_id?: string }[];
 };
-export function StudyProgress({ tick }: { tick: unknown }) {
+export function StudyProgress({ tick, detailed = false }: { tick: unknown; detailed?: boolean }) {
   const { data: s, error, reload } = useLoad(() => api<Stats>('/stats/study'), [tick]);
   if (error) return <ErrorMessage message={error} retry={reload} />;
   if (!s) return null;
   return (
     <section className="panel practice">
       <div className="section-heading">
-        <h2>{tr('Прогресс')}</h2>
+        <h2>{detailed ? tr('Прогресс') : <Link to="/insights">{tr('Прогресс')} ↗</Link>}</h2>
         <Link to="/flashcards" className={'btn ' + (s.due ? 'primary' : '')}>
           {tr('К повторению ·')} {s.due}
         </Link>
@@ -40,11 +41,22 @@ export function StudyProgress({ tick }: { tick: unknown }) {
           {tr('Последний тест ·')} {s.scores.length ? s.scores[0].score + '%' : '—'}
         </Link>
       </div>
+      {detailed && (
+        <p>
+          {tr('Вопросов с ответом')} · {s.answered}{' '}
+          {s.pages > 0 && (
+            <>
+              {' '}
+              · {tr('Изучено')} {Math.round((s.studied / s.pages) * 100)}%
+            </>
+          )}
+        </p>
+      )}
       {!!s.pages && (
         <progress aria-label={tr('Изученные страницы')} max={s.pages} value={s.studied} />
       )}
       {!!s.scores.length && (
-        <details>
+        <details open={detailed}>
           <summary>{tr('Последние результаты')}</summary>
           {s.scores.map((r) => (
             <div className="study-item" key={r.id}>
@@ -57,7 +69,7 @@ export function StudyProgress({ tick }: { tick: unknown }) {
         </details>
       )}
       {!!s.weak.length && (
-        <details>
+        <details open={detailed}>
           <summary>{tr('Темы для повторения')}</summary>
           {s.weak.map((w, i) => (
             <div className="study-item" key={i}>
